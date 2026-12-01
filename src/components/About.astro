@@ -17,7 +17,7 @@ const cv = lang === 'pt' ? profile.links.cvPt : profile.links.cvEn;
     <div class="about__main" data-reveal>
       <p class="label">{t('about.label')}</p>
       <h2 class="display about__title" id="sobre-title">{t('about.title')}</h2>
-      <p class="about__lead">{t('about.p1')}</p>
+      <p class="about__lead" set:html={t('about.p1')}/>
       <p class="muted">{t('about.p2')}</p>
       {
         cv && (
@@ -67,10 +67,14 @@ const cv = lang === 'pt' ? profile.links.cvPt : profile.links.cvEn;
     line-height: 0.95;
   }
 
-  .about__lead {
-    font-size: var(--step-1);
-    line-height: 1.45;
-  }
+.about__lead :global(mark) {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.05em 0.3em;
+  font-weight: 800;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 
   .about__side {
     display: grid;

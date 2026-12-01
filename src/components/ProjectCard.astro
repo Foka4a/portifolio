@@ -28,6 +28,7 @@ const rows = [
   data-title={d.title}
   data-active={active ? 'true' : undefined}
   aria-labelledby={`projeto-${num}-title`}
+  style={`--i: ${(d.order - 1) % 2}`}
   data-reveal
 >
   <div class="card__cover">
@@ -80,7 +81,12 @@ const rows = [
     background: var(--c-bg);
     color: var(--c-fg);
     overflow: hidden;
+    /* Este `transition` substitui o do [data-reveal] (global.css), então a
+       entrada (opacity/transform) precisa estar listada aqui também.
+       --i escalona a segunda coluna em 120ms. */
     transition:
+      opacity 0.7s var(--ease) calc(var(--i, 0) * 120ms),
+      transform 0.7s var(--ease) calc(var(--i, 0) * 120ms),
       background-color 0.35s var(--ease),
       color 0.35s var(--ease),
       border-color 0.35s var(--ease);

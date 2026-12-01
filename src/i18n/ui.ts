@@ -39,7 +39,7 @@ export const ui = {
     'about.label': 'Sobre',
     'about.title': 'Desenvolvedor full stack, graduando em Ciência da Computação.',
     'about.p1':
-      'Sou Gabriel Somariva. Trabalho com sistemas web, APIs, aplicativos Android e automações — sempre partindo de um problema real e terminando em algo que roda em produção.',
+      'Sou <mark style="background-color: black;">Gabriel Somariva</mark>. Trabalho com sistemas web, APIs, aplicativos Android e automações — sempre partindo de um problema real e terminando em algo que roda em produção.',
     'about.p2':
       'Também sou professor de Educação Digital na rede pública: ensinar lógica de programação para crianças me obriga a explicar sistemas complexos de forma simples — o mesmo que faço com clientes.',
     'about.timeline': 'Trajetória',
@@ -113,7 +113,7 @@ export const ui = {
     'about.label': 'About',
     'about.title': 'Full stack developer, Computer Science undergraduate.',
     'about.p1':
-      "I'm Gabriel Somariva. I work on web systems, APIs, Android apps and automations — always starting from a real problem and ending with something that runs in production.",
+      "I'm <mark style='background-color: black;'>Gabriel Somariva</mark>. I work on web systems, APIs, Android apps and automations — always starting from a real problem and ending with something that runs in production.",
     'about.p2':
       'I also teach Digital Education in public schools: teaching programming logic to kids forces me to explain complex systems simply — the same thing I do with clients.',
     'about.timeline': 'Timeline',
