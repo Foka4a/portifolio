@@ -50,6 +50,9 @@ const ogImage = new URL(image, Astro.site);
 
     <script is:inline>
       document.documentElement.classList.add('js');
+      // efeito de tinta líquida: habilitado antes do primeiro paint (evita deslocamento de layout)
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'ResizeObserver' in window)
+        document.documentElement.classList.add('liquid-on');
     </script>
   </head>
   <body>
@@ -62,6 +65,7 @@ const ogImage = new URL(image, Astro.site);
 
     <script>
       import '@/scripts/reveal';
+      import '@/scripts/liquid';
     </script>
   </body>
 </html>

@@ -45,6 +45,10 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + 16px);
+  scrollbar-width: none; /* sem barra visual; a rolagem segue funcionando */
+}
+html::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -128,6 +132,68 @@ button {
 .on-ink {
   background: var(--ink);
   color: var(--paper);
+}
+
+/* Tinta líquida (scripts/liquid.ts): canvas atrás do conteúdo, cobrindo a faixa visível.
+   .liquid-on  = efeito habilitado (script inline do layout; só sem reduced-motion).
+   .liquid-ready = canvas já desenhou: então os fundos sólidos saem e a tinta
+   aparece inclusive sobre o branco vizinho (bordas onduladas). */
+.liquid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* A linha reta do topo do rodapé atravessaria a borda ondulada */
+html.liquid-ready .site-footer {
+  border-top-color: transparent;
+}
+html.liquid-ready .on-ink,
+html.liquid-ready .on-paper,
+html.liquid-ready .hero__line--paper,
+html.liquid-ready .hero__line--ink {
+  background: transparent;
+}
+/* Rede de segurança: o interior do bloco preto continua sólido (--ink-t/--ink-b = faixa das bordas onduladas, definida pelo script);
+   só essa faixa depende do canvas. Sem as variáveis o bloco inteiro fica sólido. */
+html.liquid-ready .on-ink,
+html.liquid-ready .hero__line--ink {
+  background: linear-gradient(var(--ink), var(--ink)) 0 var(--ink-t, 0px) / 100% calc(100% - var(--ink-t, 0px) - var(--ink-b, 0px)) no-repeat;
+}
+/* Folga na junção das linhas do título do Hero para a ondulação não tocar o texto
+   (aplicada desde o primeiro paint via .liquid-on, para não haver deslocamento) */
+html.liquid-on .hero__line--ink {
+  padding-top: calc(0.12em + var(--liquid-amp, 0px));
+}
+html.liquid-on .hero__line--paper {
+  padding-bottom: calc(0.08em + var(--liquid-amp, 0px));
+}
+
+/* Cursor = bolha branca com mix-blend-mode: difference (inverte sobre tinta/papel/texto).
+   Com ponteiro fino e a bolha ativa o cursor do sistema some em toda a página, inclusive
+   sobre links e botões (a bolha cresce e é o único indicador). Exceção: campos de texto.
+   O foco por teclado (outline) não depende do cursor. */
+.liquid-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483000;
+  border-radius: 50%;
+  background: #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+@media (pointer: fine) {
+  html.liquid-bubble,
+  html.liquid-bubble * {
+    cursor: none !important; /* vence cursor:pointer declarado nos componentes */
+  }
+  html.liquid-bubble :is(textarea, input:not([type='button'], [type='submit'], [type='checkbox'], [type='radio']), [contenteditable]) {
+    cursor: text !important;
+  }
 }
 
 .on-paper {
