@@ -703,7 +703,7 @@ function start(): boolean {
   let quality = 0; // 0 = cheio; 1 e 2 = degradado
   let qualityT = 0;
   const ptr = { x: 0, y: 0, active: false, overUI: false, text: false };
-  const bub = { x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, cvx: 0, cvy: 0, q: 0, qv: 0, w: 0, bell: 0, s: 0, d: clamp(innerWidth * 0.042, 40, 68) };
+  const bub = { x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, cvx: 0, cvy: 0, q: 0, qv: 0, w: 0, bell: 0, s: 0, d: clamp(innerWidth * 0.03, 28, 48) };
   const dot = matchMedia('(pointer: fine)').matches ? document.createElement('div') : null;
   if (dot) {
     dot.className = 'liquid-cursor';
@@ -732,7 +732,7 @@ function start(): boolean {
   function layout() {
     const A = clamp(innerWidth * 0.034, 20, 52);
     html.style.setProperty('--liquid-amp', `${A}px`);
-    bub.d = clamp(innerWidth * 0.042, 40, 68);
+    bub.d = clamp(innerWidth * 0.03, 28, 48);
     if (dot) dot.style.width = dot.style.height = `${bub.d}px`;
     const nW = html.clientWidth;
     const nH = html.clientHeight;
@@ -865,11 +865,13 @@ function start(): boolean {
         bub.y = bub.py = ptr.y;
         bub.vx = bub.vy = bub.q = bub.qv = bub.cvx = bub.cvy = 0;
       }
-      const c = 15 + 18 * bub.w + 40 * bub.bell;
-      bub.vx += (120 * (ptr.x - bub.x) - c * bub.vx) * dt;
-      bub.vy += (120 * (ptr.y - 12 * bub.w - bub.y) - c * bub.vy) * dt;
-      bub.x += bub.vx * dt;
-      bub.y += bub.vy * dt;
+      // colada no ponteiro (sem mola); a velocidade ainda é medida para a física da tinta
+      if (dt > 0) {
+        bub.vx = (ptr.x - bub.x) / dt;
+        bub.vy = (ptr.y - bub.y) / dt;
+      }
+      bub.x = ptr.x;
+      bub.y = ptr.y;
       bub.s += (want - bub.s) * Math.min(1, dt * 14);
       if (bub.s < 0.01) bub.s = 0;
       bub.qv += (-320 * bub.q - 14 * bub.qv) * dt;
