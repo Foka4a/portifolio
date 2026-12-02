@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none" font-family="ui-monospace, monospace">
+  <rect width="1200" height="750" fill="#ecebe6"/>
+  <text x="70" y="96" fill="#0b0b0b" font-size="20" letter-spacing="4">06 / LIFE PANEL</text>
+  <text x="70" y="370" fill="#0b0b0b" font-size="110" font-weight="900" font-family="Archivo, system-ui, sans-serif">E-MAILS</text>
+  <text x="70" y="480" fill="#0b0b0b" font-size="110" font-weight="900" font-family="Archivo, system-ui, sans-serif" opacity=".35">AGENDA</text>
+  <text x="70" y="540" fill="#0b0b0b" font-size="18" letter-spacing="3">RESUMO DIÁRIO POR IA</text>
+  <text x="70" y="700" fill="#0b0b0b" font-size="14" letter-spacing="3" opacity=".55">CAPA PROVISÓRIA — SUBSTITUIR POR SCREENSHOT</text>
+</svg>
