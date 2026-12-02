@@ -40,7 +40,8 @@ const BUDGET_MS = 12; // custo médio da simulação por quadro acima disto => r
 const ACT = 80; // px/s: limiar de movimento por coluna
 const DRIFT = 0.3;
 const REST = 4; // partículas por célula (2x2) = densidade de repouso
-const MAXR = 1;
+const SPLAT = 32; // diâmetro (px CSS) da mancha de cada partícula: maior = superfície mais lisa (média sobre mais partículas)
+const MAXR = 4; // blocos desenhados ao mesmo tempo (com 1, o bloco anterior ainda perto da tela roubava a vaga do seguinte)
 const TAU = Math.PI * 2;
 const TEXT = 'textarea,input:not([type=button],[type=submit],[type=checkbox],[type=radio]),[contenteditable]';
 const UI = 'a,button,input,select,textarea,summary,label,[role="button"]';
@@ -564,7 +565,7 @@ in vec2 a; uniform vec2 uOrg; uniform float uFlip; uniform vec2 uRes; uniform fl
 void main(){ vec2 vp = vec2(uOrg.x + a.x, uOrg.y + uFlip*a.y); gl_Position = vec4(vp.x/uRes.x*2.-1., 1.-vp.y/uRes.y*2., 0., 1.); gl_PointSize = uPt; }`;
 const PFRAG = `#version 300 es
 precision highp float; out vec4 o;
-void main(){ vec2 c = gl_PointCoord*2.-1.; float r2 = dot(c,c); if (r2>1.) discard; o = vec4(vec3(exp(-4.5*r2)*.0897), 1.); }`;
+void main(){ vec2 c = gl_PointCoord*2.-1.; float r2 = dot(c,c); if (r2>1.) discard; o = vec4(vec3(exp(-4.5*r2)*${(0.0897 * (32 / SPLAT) ** 2).toFixed(5)}), 1.); }`;
 const DRAW = `#version 300 es
 precision highp float;
 uniform sampler2D uDen; uniform vec2 uRes; uniform float uDpr; uniform float uT;
@@ -592,6 +593,7 @@ void main(){
     float xc = clamp(.5+(p.x-r.x)/aa,0.,1.) * clamp(.5+(r.z-p.x)/aa,0.,1.);
     if (xc <= 0.) continue;
     float tc, bc;
+    float xs = clamp(p.x, r.x+${SPLAT / 2}., r.z-${SPLAT / 2}.); // junto às paredes metade da mancha cairia fora: prolonga a superfície de dentro (senão o canto arredonda)
     float ot = amb(p.x, uP[i].x, uA[i].x, uA[i].y);
     float ob = amb(p.x, uP[i].y, uA[i].z, uA[i].w);
     if (uL[i].x > 0.) {
@@ -599,14 +601,14 @@ void main(){
       float st = clamp(.5+(yp-(r.y+L-12.))/aa,0.,1.); // estático começa um pouco antes do piso
       float fl = smoothstep(r.y+L-44., r.y+L-12., yp); // piso de densidade com feather: cavidade que chega ao fundo fica arredondada e se une ao líquido
       float m = step(r.y-AIRPX, yp) * step(yp, r.y+L);
-      tc = max(st, m*smoothstep(.42,.58,dens(vec2(p.x, yp))+fl));
+      tc = max(st, m*smoothstep(.42,.58,dens(vec2(xs, yp))+fl));
     } else tc = clamp(.5+(p.y-r.y)/aa,0.,1.);
     if (uL[i].y > 0.) {
       float yp = p.y - ob; float L = uL[i].y;
       float st = clamp(.5+((r.w-L+12.)-yp)/aa,0.,1.);
       float fl = smoothstep(r.w-L+44., r.w-L+12., yp);
       float m = step(r.w-L, yp) * step(yp, r.w+AIRPX);
-      bc = max(st, m*smoothstep(.42,.58,dens(vec2(p.x, yp))+fl));
+      bc = max(st, m*smoothstep(.42,.58,dens(vec2(xs, yp))+fl));
     } else bc = clamp(.5+(r.w-p.y)/aa,0.,1.);
     a = max(a, xc*tc*bc);
   }
@@ -622,7 +624,6 @@ function start(): boolean {
   const html = document.documentElement;
   canvas.className = 'liquid';
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.position = 'fixed';
   document.body.prepend(canvas);
   const smooth = (a: number, b: number, v: number) => {
     const x = clamp((v - a) / (b - a), 0, 1);
@@ -650,7 +651,10 @@ function start(): boolean {
     return p;
   };
   let W = 0;
-  let VH = 0;
+  let VH = 0; // altura da viewport
+  let CH = 0; // altura do canvas: viewport + sobra acima/abaixo (ver oy no frame)
+  let docH = 0;
+  let oy = 0; // topo do canvas no documento
   let dpr = 1;
   let dw = 1;
   let dh = 1;
@@ -733,19 +737,22 @@ function start(): boolean {
     const nW = html.clientWidth;
     const nH = html.clientHeight;
     const nDpr = Math.min(devicePixelRatio || 1, 2);
-    if (nW !== W || nH !== VH || nDpr !== dpr) {
+    docH = Math.ceil(document.body.getBoundingClientRect().height);
+    const nCH = Math.min(nH * 2, docH);
+    if (nW !== W || nH !== VH || nDpr !== dpr || nCH !== CH) {
       W = nW;
       VH = nH;
+      CH = nCH;
+      lastSy = -1; // redimensionar apaga o canvas: força redesenho no próximo quadro
       dpr = nDpr;
       canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(VH * dpr);
+      canvas.height = Math.round(CH * dpr);
       canvas.style.width = `${W}px`;
-      canvas.style.height = `${VH}px`;
+      canvas.style.height = `${CH}px`;
       dw = Math.ceil(W / DEN);
-      dh = Math.ceil(VH / DEN);
+      dh = Math.ceil(CH / DEN);
       if (!lost) allocDen();
     }
-    const docH = Math.ceil(document.body.getBoundingClientRect().height);
     const headerH = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0;
     const sy0 = scrollY;
     const raw = [...document.querySelectorAll<HTMLElement>('.on-ink')].map((el) => {
@@ -762,11 +769,11 @@ function start(): boolean {
     const Aout = Math.min(A, 44);
     disposeSims(); // reinicializa a simulação no resize/relayout
     rects = raw.map((r, i) => {
-      const topFlat = r.top < 4 || raw.some((o, j) => j !== i && Math.abs(o.bot - r.top) < 4);
+      // colado no cabeçalho (estudos de caso) = borda reta: a onda para dentro abria um vão de papel logo abaixo dele
+      const topFlat = r.top - headerH < 4 || raw.some((o, j) => j !== i && Math.abs(o.bot - r.top) < 4);
       const botFlat = r.bot > docH - 4 || raw.some((o, j) => j !== i && Math.abs(o.top - r.bot) < 4);
-      const underHeader = r.top - headerH < 4;
-      const lim = (flat: boolean, pad: number, noOut = false): [number, number] => (flat ? [0, 0] : [noOut ? 0 : Aout, clamp(Math.min(A, pad - 8), 0, A)]);
-      const [tO, tI] = lim(topFlat, r.padTop, underHeader);
+      const lim = (flat: boolean, pad: number): [number, number] => (flat ? [0, 0] : [Aout, clamp(Math.min(A, pad - 8), 0, A)]);
+      const [tO, tI] = lim(topFlat, r.padTop);
       const [bO, bI] = lim(botFlat, r.padBot);
       // Fundo sólido sob o interior do bloco: só a faixa das bordas onduladas depende do canvas, então um quadro de atraso
       // (rolagem rápida, aba voltando, contexto perdido) nunca deixa uma área preta invisível.
@@ -884,7 +891,11 @@ function start(): boolean {
     }
 
     const sy = scrollY;
-    const vis = rects.map((r, i) => ({ r, i })).filter(({ r }) => r.bot - sy + 100 + AIR * H >= 0 && r.top - sy - 100 - AIR * H <= VH).slice(0, MAXR);
+    // O canvas fica no documento (absolute), não fixo na tela: a rolagem o move junto com o conteúdo no compositor, sem esperar
+    // o próximo quadro do JS (com fixed a tinta ficava 1+ quadro atrás e descolava ao rolar rápido). A sobra de meia tela
+    // acima/abaixo cobre a rolagem entre dois quadros; ele é recentrado a cada desenho.
+    const oyT = clamp(Math.round(sy - (CH - VH) / 2), 0, Math.max(0, docH - CH));
+    const vis = rects.map((r, i) => ({ r, i })).filter(({ r }) => r.bot - oyT + 100 + AIR * H >= 0 && r.top - oyT - 100 - AIR * H <= CH).slice(0, MAXR);
     if (!vis.length) {
       if (drawn) {
         gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
@@ -994,10 +1005,14 @@ function start(): boolean {
       denDirty = true;
     }
 
-    if (!stepped && sy === lastSy && now - lastD < 32) return; // sem passo novo nem rolagem: só a onda ambiente, ~30 fps (a bolha é DOM, não entra no canvas)
+    if (!stepped && oyT === lastSy && now - lastD < 32) return; // sem passo novo nem recentrar: só a onda ambiente, ~30 fps (a bolha é DOM, não entra no canvas)
     lastD = now;
-    if (sy !== lastSy) denDirty = true;
-    lastSy = sy;
+    if (oyT !== lastSy) {
+      denDirty = true;
+      oy = oyT;
+      canvas.style.transform = `translate3d(0,${oy}px,0)`;
+    }
+    lastSy = oyT;
 
     // ---- textura de densidade (partículas, gaussiana aditiva)
     if (denDirty) {
@@ -1007,13 +1022,13 @@ function start(): boolean {
       gl!.clear(gl!.COLOR_BUFFER_BIT);
       gl!.blendFunc(gl!.ONE, gl!.ONE);
       gl!.useProgram(pP);
-      gl!.uniform2f(loc(pP, 'uRes'), W, VH);
-      gl!.uniform1f(loc(pP, 'uPt'), 32 / DEN); // mesmo raio em px CSS qualquer que seja a resolução da textura
+      gl!.uniform2f(loc(pP, 'uRes'), W, CH);
+      gl!.uniform1f(loc(pP, 'uPt'), SPLAT / DEN); // mesmo raio em px CSS qualquer que seja a resolução da textura
       for (const s of sims.values()) {
         const r = s.r;
-        const yy = (s.topEdge ? r.top - AIR * H : r.bot - s.L * H) - sy;
-        if (yy > VH + 100 || yy + (AIR + s.L) * H < -100) continue;
-        gl!.uniform2f(loc(pP, 'uOrg'), r.x0 - H, s.topEdge ? r.top - AIR * H - sy - H : r.bot + AIR * H - sy + H);
+        const yy = (s.topEdge ? r.top - AIR * H : r.bot - s.L * H) - oy;
+        if (yy > CH + 100 || yy + (AIR + s.L) * H < -100) continue;
+        gl!.uniform2f(loc(pP, 'uOrg'), r.x0 - H, s.topEdge ? r.top - AIR * H - oy - H : r.bot + AIR * H - oy + H);
         gl!.uniform1f(loc(pP, 'uFlip'), s.topEdge ? 1 : -1);
         gl!.bindVertexArray(s.vao);
         gl!.drawArrays(gl!.POINTS, 0, s.f.np);
@@ -1032,7 +1047,7 @@ function start(): boolean {
     rBuf.fill(0);
     lBuf.fill(0);
     vis.forEach(({ r }, k) => {
-      rBuf.set([r.x0, r.top - sy, r.x1, r.bot - sy], k * 4);
+      rBuf.set([r.x0, r.top - oy, r.x1, r.bot - oy], k * 4);
       aBuf.set(r.a, k * 4);
       pBuf.set(r.ph, k * 2);
       lBuf.set([live(r, true) ? r.Lt * H : 0, live(r, false) ? r.Lb * H : 0], k * 2);
@@ -1040,7 +1055,7 @@ function start(): boolean {
     gl!.activeTexture(gl!.TEXTURE0);
     gl!.bindTexture(gl!.TEXTURE_2D, denTex);
     gl!.uniform1i(loc(dP, 'uDen'), 0);
-    gl!.uniform2f(loc(dP, 'uRes'), W, VH);
+    gl!.uniform2f(loc(dP, 'uRes'), W, CH);
     gl!.uniform1f(loc(dP, 'uDpr'), canvas.width / W);
     gl!.uniform1f(loc(dP, 'uT'), t);
     gl!.uniform1i(loc(dP, 'uN'), vis.length);
@@ -1051,18 +1066,18 @@ function start(): boolean {
     // só as faixas das bordas dependem do canvas (o interior sólido é do DOM, ver --ink-t/--ink-b): scissor nelas, o resto da tela não gasta fragmento
     const bands: number[][] = [];
     for (const { r } of vis) {
-      bands.push(live(r, true) ? [r.top - sy - AIR * H - 8, r.top - sy + 110] : [r.top - sy - 4, r.top - sy + 4]);
-      bands.push(live(r, false) ? [r.bot - sy - 110, r.bot - sy + AIR * H + 8] : [r.bot - sy - 4, r.bot - sy + 4]);
+      bands.push(live(r, true) ? [r.top - oy - AIR * H - 8, r.top - oy + 110] : [r.top - oy - 4, r.top - oy + 4]);
+      bands.push(live(r, false) ? [r.bot - oy - 110, r.bot - oy + AIR * H + 8] : [r.bot - oy - 4, r.bot - oy + 4]);
     }
     bands.sort((a, b) => a[0] - b[0]);
     gl!.enable(gl!.SCISSOR_TEST);
-    const sc = canvas.height / VH;
+    const sc = canvas.height / CH;
     let cur: number[] | null = null;
     const flush = () => {
-      if (!cur || cur[1] <= 0 || cur[0] >= VH) return;
+      if (!cur || cur[1] <= 0 || cur[0] >= CH) return;
       const y0 = Math.max(0, cur[0]);
-      const y1 = Math.min(VH, cur[1]);
-      gl!.scissor(0, Math.floor((VH - y1) * sc), canvas.width, Math.ceil((y1 - y0) * sc) + 1);
+      const y1 = Math.min(CH, cur[1]);
+      gl!.scissor(0, Math.floor((CH - y1) * sc), canvas.width, Math.ceil((y1 - y0) * sc) + 1);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     };
     for (const b of bands) {
