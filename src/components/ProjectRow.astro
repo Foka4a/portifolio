@@ -1,0 +1,100 @@
+---
+import type { Lang } from '@/i18n/ui';
+import { routes } from '@/i18n/utils';
+import { pad, type Project } from '@/lib/projects';
+
+interface Props {
+  lang: Lang;
+  project: Project;
+}
+
+const { lang, project } = Astro.props;
+const d = project.data;
+---
+
+<li>
+  <a class="row" href={routes.project(lang, d.urlSlug)}>
+    <span class="row__num mono" aria-hidden="true">{pad(d.order)}</span>
+    <span class="row__title display">{d.title}</span>
+    <span class="row__kind">{d.kind}</span>
+    <span class="row__stack mono">{d.stack.slice(0, 3).join(' · ')}</span>
+    <span class="row__year mono">{d.year}</span>
+    <span class="arrow" aria-hidden="true">→</span>
+  </a>
+</li>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: 3rem 1fr auto;
+    grid-template-areas:
+      'num title arrow'
+      'num kind  arrow';
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    min-height: 44px;
+    padding: 1.1rem 0.75rem;
+    border-bottom: 1px solid var(--line-on-ink);
+    color: var(--paper);
+    text-decoration: none;
+    transition:
+      background-color 0.25s var(--ease),
+      color 0.25s var(--ease);
+  }
+
+  /* Mesma inversão de polaridade dos cards */
+  .row:hover,
+  .row:focus-visible {
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .row__num {
+    grid-area: num;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .row__title {
+    grid-area: title;
+    font-size: var(--step-1);
+    line-height: 1.1;
+  }
+
+  .row__kind {
+    grid-area: kind;
+    font-size: var(--step--1);
+    opacity: 0.7;
+  }
+
+  .row__stack,
+  .row__year {
+    display: none;
+    font-size: 0.8125rem;
+    opacity: 0.7;
+  }
+
+  .arrow {
+    grid-area: arrow;
+    align-self: center;
+    transition: transform 0.25s var(--ease);
+  }
+
+  .row:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  @media (min-width: 900px) {
+    .row {
+      grid-template-columns: 3rem minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.5fr) 4rem auto;
+      grid-template-areas: 'num title kind stack year arrow';
+      gap: 1.5rem;
+    }
+
+    .row__stack,
+    .row__year {
+      display: block;
+    }
+  }
+</style>

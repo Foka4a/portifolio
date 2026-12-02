@@ -6,12 +6,13 @@ kind: Experimento de IA
 summary: Equipe de agentes de IA que ajuda a criar campanhas de RPG, lendo o acervo da campanha sem nunca sobrescrevê-lo.
 year: "2026"
 role: Arquitetura de agentes e desenvolvimento
-status: Verificado ponta a ponta
-stack: [Python, FastAPI, React 19, PostgreSQL]
+status: Em desenvolvimento · MVP verificado
+stack: [Python, FastAPI, React 19, PostgreSQL, React Flow]
 infra: [Docker Compose]
 focus: [Multiagentes, LLMs, Knowledge graphs]
 cover: /covers/creativestudio.svg
 coverAlt: Ilustração provisória do CreativeStudio — agentes conectados a um acervo de notas
+featured: true
 metrics:
   - value: "0"
     label: escritas automáticas no conteúdo oficial da campanha
@@ -36,4 +37,5 @@ Um estúdio com vários agentes especializados que **leem** o acervo da campanha
 ## Resultados
 
 - Suíte de testes, subida da stack, migrações, endpoints e leitura do acervo real verificados.
-- Próximo passo: rodar as consultas dos agentes contra um provedor de modelo real.
+- Depois da verificação: **canvas** em que cada consulta vira uma faixa de cards editáveis, **campanhas isoladas** no vault e **nove agentes** que funcionam com Claude ou Gemini, detectados pela chave.
+- Próximo passo: a aba de grafo das notas da campanha.

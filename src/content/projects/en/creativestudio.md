@@ -6,12 +6,13 @@ kind: AI experiment
 summary: A team of AI agents that helps build tabletop RPG campaigns, reading the campaign canon without ever overwriting it.
 year: "2026"
 role: Agent architecture and development
-status: Verified end to end
-stack: [Python, FastAPI, React 19, PostgreSQL]
+status: In development · MVP verified
+stack: [Python, FastAPI, React 19, PostgreSQL, React Flow]
 infra: [Docker Compose]
 focus: [Multi-agent, LLMs, Knowledge graphs]
 cover: /covers/creativestudio.svg
 coverAlt: Placeholder illustration of CreativeStudio — agents connected to a knowledge base
+featured: true
 metrics:
   - value: "0"
     label: automatic writes to the campaign canon
@@ -36,4 +37,5 @@ A studio of specialised agents that **read** the campaign canon (Markdown notes 
 ## Results
 
 - Test suite, stack start-up, migrations, endpoints and reading the real vault all verified.
-- Next step: run the agent queries against a real model provider.
+- Since then: a **canvas** where each query becomes a lane of editable cards, **isolated campaigns** in the vault, and **nine agents** that run on Claude or Gemini, detected from the API key.
+- Next step: a graph view of the campaign's notes.

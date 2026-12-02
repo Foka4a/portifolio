@@ -3,6 +3,7 @@ import type { Lang } from '@/i18n/ui';
 import { useTranslations } from '@/i18n/utils';
 import { pad, type Project } from '@/lib/projects';
 import ProjectCard from './ProjectCard.astro';
+import ProjectRow from './ProjectRow.astro';
 
 interface Props {
   lang: Lang;
@@ -11,7 +12,11 @@ interface Props {
 
 const { lang, projects } = Astro.props;
 const t = useTranslations(lang);
-const first = projects.find((p) => p.data.featured) ?? projects[0];
+// Destaques viram cards grandes (e entram no índice); o resto vira lista compacta.
+// ponytail: sem nenhum featured, tudo vira card — evita seção vazia.
+const featured = projects.some((p) => p.data.featured) ? projects.filter((p) => p.data.featured) : projects;
+const others = projects.filter((p) => !featured.includes(p));
+const first = featured[0];
 ---
 
 <section class="projects on-ink" id="projetos" aria-labelledby="projetos-title" data-projects>
@@ -26,7 +31,7 @@ const first = projects.find((p) => p.data.featured) ?? projects[0];
     <nav class="index" aria-label={t('projects.index')}>
       <ol role="list">
         {
-          projects.map((p) => {
+          featured.map((p) => {
             const num = pad(p.data.order);
             return (
               <li>
@@ -47,14 +52,25 @@ const first = projects.find((p) => p.data.featured) ?? projects[0];
     </nav>
 
     <div class="projects__grid">
-      {projects.map((p) => <ProjectCard lang={lang} project={p} active={p === first} />)}
+      {featured.map((p) => <ProjectCard lang={lang} project={p} active={p === first} />)}
     </div>
+
+    {
+      others.length > 0 && (
+        <div class="more">
+          <h3 class="label more__title">{t('projects.more')}</h3>
+          <ol class="more__list" role="list">
+            {others.map((p) => <ProjectRow lang={lang} project={p} />)}
+          </ol>
+        </div>
+      )
+    }
   </div>
 </section>
 
 <script>
   /**
-   * Índice 01–04: ao clicar, rola até o projeto e inverte a polaridade dele.
+   * Índice dos projetos em destaque: ao clicar, rola até o projeto e inverte a polaridade dele.
    * Ao rolar pela lista, o índice acompanha o projeto mais visível.
    */
   const root = document.querySelector<HTMLElement>('[data-projects]');
@@ -153,6 +169,20 @@ const first = projects.find((p) => p.data.featured) ?? projects[0];
     display: grid;
     gap: clamp(1rem, 2vw, 1.5rem);
     margin-top: 1.25rem;
+  }
+
+  .more {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .more__title {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line-on-ink);
+  }
+
+  .more__list {
+    margin: 0;
+    padding: 0;
   }
 
   @media (max-width: 899px) {

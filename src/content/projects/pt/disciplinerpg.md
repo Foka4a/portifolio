@@ -12,6 +12,7 @@ infra: [Docker Compose]
 focus: [Gamificação, Hábitos, Indicadores]
 cover: /covers/disciplinerpg.svg
 coverAlt: Ilustração provisória do DisciplineRPG — barra de experiência e sequência de dias
+featured: true
 metrics:
   - value: "3"
     label: serviços em contêiner (banco, API, interface)

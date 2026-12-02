@@ -12,6 +12,7 @@ infra: [Docker Compose]
 focus: [Gamification, Habits, KPIs]
 cover: /covers/disciplinerpg.svg
 coverAlt: Placeholder illustration of DisciplineRPG — experience bar and day streak
+featured: true
 metrics:
   - value: "3"
     label: containerised services (database, API, UI)

@@ -35,6 +35,7 @@ export const ui = {
     'projects.infra': 'Infra',
     'projects.focus': 'Foco',
     'projects.selected': 'Em foco',
+    'projects.more': 'Outros projetos',
 
     'about.label': 'Sobre',
     'about.title': 'Desenvolvedor full stack, graduando em Ciência da Computação.',
@@ -109,6 +110,7 @@ export const ui = {
     'projects.infra': 'Infra',
     'projects.focus': 'Focus',
     'projects.selected': 'In focus',
+    'projects.more': 'More work',
 
     'about.label': 'About',
     'about.title': 'Full stack developer, Computer Science undergraduate.',
