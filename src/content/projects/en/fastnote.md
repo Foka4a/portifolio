@@ -20,30 +20,31 @@ links:
 
 ## The problem
 
-Between having an idea and writing it down, every extra screen makes the idea slip away. Full-featured note apps make you decide where to file something before you've even typed it.
+Additional steps between having an idea and recording it increase the chance of losing it. Full-featured note apps often require choosing a location before writing.
 
 ## The solution
 
-**Capture first, organise later.** A note is saved in a few taps to an **Inbox**, and organising it can wait.
+A note is saved in a few taps to an Inbox, and can be organised later.
 
-- **A home-screen widget** (Jetpack Glance) with text, voice, Inbox access and recent notes.
-- **Overlay capture** on top of other apps, by text or voice, with onboarding that walks through the permissions.
-- **Configurable voice input**: save straight away, review first, or keep editing.
-- **Organise later** with tags, nested folders, favourites, archive, search and batch actions with undo.
+- The home-screen widget (Jetpack Glance) takes text and voice, opens the Inbox and shows recent notes.
+- Overlay capture on top of other apps also accepts text and voice, with onboarding for the permissions.
+- A voice note can be saved immediately, reviewed first or kept open for editing, depending on the settings.
+- Organisation features include tags, nested folders, favourites, archive, search and batch actions with undo.
 
 ## Linked notes and graph
 
-- Writing `[[Note title]]` creates a link; the editor shows **backlinks and outgoing links**.
-- A link to a note that doesn't exist yet becomes a **ghost**, and creating that note resolves it.
-- **Renaming** a note rewrites references everywhere; **deleting** turns incoming links into ghosts, and undoing the delete reconnects them.
-- A **Graph** tab with notes, tags and ghosts — drag to pan, pinch to zoom, tap a tag to filter.
+Writing `[[Note title]]` creates a link, and the editor shows backlinks and outgoing links. If the note does not exist yet, the link is shown as a ghost until it is created.
+
+Renaming a note rewrites references in all the others. Deleting one turns incoming links into ghosts, and undoing the deletion restores the links.
+
+The Graph tab shows notes, tags and ghosts. The view supports dragging, pinch to zoom and filtering by tag.
 
 ## Technical decisions
 
-- **Native Kotlin with Jetpack Compose**, for widgets, overlays and speech recognition without extra layers.
-- **Room + DataStore for local storage**, working offline from the first launch.
-- **Accessibility in the graph and editor**: TalkBack announces the graph size, ghosts are labelled, and touch targets are at least 48dp.
-- **A known, documented limit**: the graph simulation is O(n²) and slows down past ~300 nodes; the planned fix is Barnes-Hut.
+- Native Kotlin with Jetpack Compose allows widgets, overlays and speech recognition to be integrated without extra layers.
+- Data is stored on the device, in Room and DataStore, and the app works offline.
+- TalkBack reads the graph size and announces ghosts. In the editor, link rows have touch targets of at least 48dp.
+- The graph simulation is O(n²) and loses performance above roughly 300 nodes. The planned evolution is the Barnes-Hut algorithm.
 
 ## Next steps
 

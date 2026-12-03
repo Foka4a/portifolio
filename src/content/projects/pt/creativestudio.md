@@ -22,20 +22,20 @@ metrics:
 
 ## O problema
 
-Mestres de RPG mantêm mundos inteiros em anotações. Ferramentas de IA ajudam a gerar ideias, mas costumam ignorar o que já existe — ou, pior, sobrescrever.
+Mestres de RPG mantêm mundos inteiros em anotações. Ferramentas de IA auxiliam na geração de ideias, mas podem ignorar ou sobrescrever o conteúdo existente.
 
 ## A solução
 
-Um estúdio com vários agentes especializados que **leem** o acervo da campanha (notas em Markdown no Obsidian) e propõem conteúdo coerente com ele. A regra é clara: **a IA propõe, o mestre decide.** Nada é escrito no conteúdo oficial automaticamente.
+Agentes especializados leem o acervo da campanha (notas em Markdown no Obsidian) e propõem conteúdo coerente com ele. A decisão final cabe ao mestre, e nada é incluído automaticamente no conteúdo oficial.
 
 ## Decisões técnicas
 
-- **Acervo somente leitura, com prova.** A verificação ponta a ponta inclui um teste mostrando que o conteúdo oficial não é alterado.
-- **Agentes configuráveis sem recompilar:** quais agentes existem, qual modelo cada um usa e o prompt de cada um ficam em arquivos montados como volume.
-- **Portas de host em bloco próprio**, para conviver com outros projetos Docker na mesma máquina.
+- O acervo é somente leitura, e a verificação ponta a ponta inclui um teste que mostra que o conteúdo oficial não é alterado.
+- A lista de agentes, o modelo e o prompt de cada um ficam em arquivos montados como volume. As alterações não exigem recompilação.
+- As portas de host ficam num bloco próprio, para evitar conflitos com outros projetos Docker na mesma máquina.
 
 ## Resultados
 
 - Suíte de testes, subida da stack, migrações, endpoints e leitura do acervo real verificados.
-- Depois da verificação: **canvas** em que cada consulta vira uma faixa de cards editáveis, **campanhas isoladas** no vault e **nove agentes** com suporte a Claude ou Gemini, detectados pela chave.
-- Próximo passo: rodar as consultas dos agentes contra um provedor de modelo real.
+- Após a verificação, foram adicionados o canvas, que organiza cada consulta em uma faixa de cards editáveis, e as campanhas isoladas no vault. O sistema tem nove agentes, com suporte a Claude ou Gemini conforme a chave.
+- Próximo passo: executar as consultas dos agentes com um provedor de modelo real.

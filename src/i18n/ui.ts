@@ -7,7 +7,7 @@ export const ui = {
   pt: {
     'meta.title': 'Gabriel Somariva — Desenvolvedor Full Stack',
     'meta.description':
-      'Portfólio de Gabriel Somariva: sistemas web, aplicativos Android, automação e IA — com arquitetura pensada para durar.',
+      'Portfólio de Gabriel Somariva: sistemas web, aplicativos Android, automação e IA.',
     'skip': 'Pular para o conteúdo',
     'nav.projects': 'Projetos',
     'nav.about': 'Sobre',
@@ -21,7 +21,7 @@ export const ui = {
     'hero.line1': 'Ideias viram',
     'hero.line2': 'sistemas reais.',
     'hero.lead':
-      'Eu construo sistemas web, aplicativos Android e automações com IA — com segurança e arquitetura pensadas para rodar em produção, não só na demonstração.',
+      'Desenvolvo sistemas web, aplicativos Android e automações com IA, com segurança e arquitetura planejadas para ambientes de produção.',
     'hero.cta.primary': 'Ver projetos',
     'hero.cta.secondary': 'Conversar',
     'hero.motto': 'Aprender. Construir. Melhorar. Repetir.',
@@ -40,16 +40,16 @@ export const ui = {
     'about.label': 'Sobre',
     'about.title': 'Desenvolvedor full stack, graduando em Ciência da Computação.',
     'about.p1':
-      'Sou <mark style="background-color: black;">Gabriel Somariva</mark>. Trabalho com sistemas web, APIs, aplicativos Android e automações — sempre partindo de um problema real e terminando em algo que roda em produção.',
+      'Sou <mark style="background-color: black;">Gabriel Somariva</mark>. Desenvolvo sistemas web, APIs, aplicativos Android e automações, com foco em problemas reais e soluções para uso em produção.',
     'about.p2':
-      'Também sou professor de Educação Digital na rede pública: ensinar lógica de programação para crianças me obriga a explicar sistemas complexos de forma simples — o mesmo que faço com clientes.',
+      'Também sou professor de Educação Digital na rede pública, onde ensino lógica de programação para crianças. Essa experiência me ajuda a explicar temas técnicos com clareza, inclusive para clientes.',
     'about.timeline': 'Trajetória',
     'about.cv': 'Baixar currículo (PDF)',
 
     'studio.label': 'Estúdio',
     'studio.title': 'Small Valley Development',
     'studio.p':
-      'Estúdio que cofundei para desenvolver soluções digitais sob medida, com foco em arquitetura de software, banco de dados, infraestrutura em Docker e boas práticas de segurança.',
+      'Estúdio que cofundei para desenvolver sistemas sob medida, com atuação em arquitetura de software, banco de dados, infraestrutura em Docker e segurança.',
     'studio.services': 'O que entregamos',
     'studio.link': 'Conhecer o estúdio',
 
@@ -82,7 +82,7 @@ export const ui = {
   en: {
     'meta.title': 'Gabriel Somariva — Full Stack Developer',
     'meta.description':
-      'Portfolio of Gabriel Somariva: web systems, Android apps, automation and AI — built with architecture meant to last.',
+      'Portfolio of Gabriel Somariva: web systems, Android apps, automation and AI.',
     'skip': 'Skip to content',
     'nav.projects': 'Work',
     'nav.about': 'About',
@@ -96,7 +96,7 @@ export const ui = {
     'hero.line1': 'Ideas become',
     'hero.line2': 'real systems.',
     'hero.lead':
-      'I build web systems, Android apps and AI automations — with security and architecture designed to run in production, not just in the demo.',
+      'I develop web systems, Android apps and AI automations, with security and architecture planned for production environments.',
     'hero.cta.primary': 'See projects',
     'hero.cta.secondary': 'Get in touch',
     'hero.motto': 'Learn. Build. Improve. Repeat.',
@@ -115,16 +115,16 @@ export const ui = {
     'about.label': 'About',
     'about.title': 'Full stack developer, Computer Science undergraduate.',
     'about.p1':
-      "I'm <mark style='background-color: black;'>Gabriel Somariva</mark>. I work on web systems, APIs, Android apps and automations — always starting from a real problem and ending with something that runs in production.",
+      "I'm <mark style='background-color: black;'>Gabriel Somariva</mark>. I develop web systems, APIs, Android apps and automations, with a focus on real problems and solutions for production use.",
     'about.p2':
-      'I also teach Digital Education in public schools: teaching programming logic to kids forces me to explain complex systems simply — the same thing I do with clients.',
+      'I also teach Digital Education in public schools, where I teach programming logic to children. This experience helps me explain technical topics clearly, including to clients.',
     'about.timeline': 'Timeline',
     'about.cv': 'Download résumé (PDF)',
 
     'studio.label': 'Studio',
     'studio.title': 'Small Valley Development',
     'studio.p':
-      'A studio I co-founded to build custom digital products, focused on software architecture, databases, Docker infrastructure and security best practices.',
+      'A studio I co-founded to develop custom systems, covering software architecture, databases, Docker infrastructure and security.',
     'studio.services': 'What we deliver',
     'studio.link': 'Visit the studio',
 

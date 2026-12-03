@@ -3,7 +3,7 @@ urlSlug: habittracker
 order: 7
 title: HabitTracker
 kind: Android app
-summary: Daily habits designed for widgets, with rest days that don't break your streak and a day that only ends at 4 a.m.
+summary: Daily habits designed for widgets, with rest days that preserve the streak and a daily cutoff at 4 a.m.
 year: "2026"
 role: Product and Android development
 status: Core done · screens in development
@@ -19,24 +19,24 @@ links:
 
 ## The problem
 
-Habit apps tend to punish any slip: one sick day wipes out months of streak. And anyone who goes to bed after midnight loses the previous day's check-in.
+In many habit apps, a single missed day resets the streak. A midnight cutoff also disadvantages users who end their day later.
 
 ## The solution
 
-An app that lives on the home screen, with more forgiving rules:
+The app is designed for the home screen. The core already implements these rules:
 
-- **Rest days:** marking a day off counts as neither a miss nor a hit.
-- **The day ends at 04:00:** until 03:59, check-ins still count for the previous day.
-- **Yes/no or count:** "meditate" is done or not; "8 glasses of water" only counts once the target is reached.
-- **Streak, best streak and monthly percentage**, ignoring unscheduled days and rest days.
-- **An "up next" queue** for the widget: timed habits first (overdue included), then untimed ones. Empty queue = "Day closed".
+- A rest day counts as neither a miss nor a hit.
+- The day ends at 04:00. Until 03:59, check-ins still count for the previous day.
+- A habit can be yes/no ("meditate") or a count ("8 glasses of water"), which only counts once it reaches the target.
+- Streak, best streak and monthly percentage ignore rest days and unscheduled days.
+- The "up next" queue lists pending timed habits first, overdue ones included, then untimed ones. An empty queue means the day is complete.
 
 ## Technical decisions
 
-- **The project is split into three parts:** core (P1), screens (P2) and widgets (P3). The core came first, with its rules covered by tests before any screen existed.
-- **Rules as pure functions** over dates, easy to test with a controlled clock.
-- **A single repository** shared by the app and widgets, with serialised writes and a hook that refreshes widgets after every write.
-- **Room with an exported schema**, ready for migrations.
+- The project is divided into core (P1), screens (P2) and widgets (P3). The rules were implemented and tested before screen development.
+- Rules are pure functions over dates.
+- The app and widgets will share one repository, which serialises writes and has a hook to refresh widgets after each one.
+- The Room schema is exported, ready for migrations.
 
 ## Next steps
 

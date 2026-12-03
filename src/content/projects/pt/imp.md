@@ -17,24 +17,24 @@ metrics: []
 
 ## O problema
 
-Uma empresa que vende produtos precisava de vendas, estoque, dinheiro e atendimento no mesmo lugar. Antes, o controle era feito em Excel.
+Uma empresa que vende produtos controlava vendas, estoque e dinheiro no Excel. Era necessário centralizar esses processos e o atendimento em um único sistema.
 
 ## A solução
 
-Um ERP que **roda na própria máquina** e sobe com um comando:
+Um ERP executado localmente e iniciado com um único comando.
 
-- **Financeiro:** contas a pagar e receber com parcelamento que não perde centavo, baixa, plano de contas e dashboard com saldo, vencidas, comparativos e gráficos de receita × despesa.
-- **Produtos e pedidos:** catálogo, extrato de estoque e pedidos com aprovação. Aprovar gera fatura, parcelas e saída de estoque de uma vez; desfazer estorna tudo.
-- **WhatsApp:** caixa de conversas, **bot de pedido** por menu numerado e campanhas de divulgação por região, com opt-in/opt-out e limite de envios por hora.
-- **Produtividade:** busca global (`Ctrl+K`) sem acento, filtros com URL guardável e importação em massa de Excel, CSV ou tabela colada.
+- O módulo financeiro reúne contas a pagar e receber, baixa, plano de contas e parcelamento sem perda de centavos. O dashboard mostra saldo, contas vencidas, comparativos e receita × despesa.
+- O pedido passa por aprovação. Aprovar gera a fatura, as parcelas e a saída de estoque em uma única operação. Desfazer a aprovação estorna todos os registros.
+- No WhatsApp, um bot registra pedidos por menu numerado e o atendente responde pelo painel. As campanhas por região respeitam opt-in/opt-out e um limite de envios por hora.
+- A busca global (`Ctrl+K`) ignora acentos, os filtros são mantidos na URL e a importação aceita Excel, CSV ou tabela colada.
 
 ## Decisões técnicas
 
-- **Saldo de estoque não é um campo:** é a soma das movimentações. Não existe tela que escreva saldo, então saldo e extrato nunca divergem.
-- **O pedido é a fatura antes de existir.** Aprovar é uma tradução linha por linha dentro de uma transação: o pedido nunca fica meio aprovado.
-- **Rota não contém regra de negócio:** valida a entrada, chama o serviço e devolve o schema.
-- **Preview de campanha idêntico ao envio**, porque os dois usam a mesma função pura, sem banco, relógio ou rede.
-- **Backup diário** do banco e da sessão do WhatsApp, com restauração documentada.
+- O saldo de estoque é a soma das movimentações. Nenhuma tela grava o saldo diretamente, o que evita divergências com o extrato.
+- Aprovar traduz o pedido em fatura linha por linha, dentro de uma transação. Não há aprovação parcial.
+- As rotas só validam a entrada, chamam o serviço e devolvem o schema. A regra de negócio fica nos serviços.
+- O preview da campanha e o envio usam a mesma função pura para montar a mensagem.
+- O banco e a sessão do WhatsApp têm backup diário, com a restauração documentada.
 
 ## Próximos passos
 

@@ -3,7 +3,7 @@ urlSlug: disciplinerpg
 order: 2
 title: DisciplineRPG
 kind: Produto próprio
-summary: Produtividade e hábitos com mecânicas de RPG — sequências, metas, painel e progressão por indicadores.
+summary: Produtividade e hábitos com mecânicas de RPG, como sequências, metas e progressão por indicadores.
 year: "2026"
 role: Produto, design e desenvolvimento full stack
 status: Em desenvolvimento
@@ -20,19 +20,19 @@ metrics:
 
 ## O problema
 
-Apps de hábitos costumam ser abandonados depois de poucas semanas: marcar uma caixinha todo dia não dá sensação de progresso.
+Aplicativos de hábitos costumam ser abandonados após poucas semanas. A marcação diária de tarefas, isoladamente, não transmite sensação de progresso.
 
 ## A solução
 
-O DisciplineRPG trata a rotina como um personagem que evolui. Cada hábito cumprido gera experiência, sequências (*streaks*) aumentam a recompensa e as metas viram missões com indicadores claros no painel.
+O DisciplineRPG trata a rotina como um personagem que evolui. Cada hábito cumprido gera experiência, e as sequências (*streaks*) aumentam a recompensa. As metas viram missões, com indicadores no painel.
 
 ## Decisões técnicas
 
-- **Ambiente inteiro em Docker Compose** — banco PostgreSQL com *healthcheck*, API em Node.js e interface web — para que qualquer pessoa suba o projeto com um comando.
-- **Banco inicializado por scripts versionados**, o que deixa o esquema reproduzível.
-- **Configuração por variáveis de ambiente**, com valores padrão seguros para desenvolvimento.
+- O ambiente é executado em Docker Compose, com PostgreSQL (*healthcheck*), API em Node.js e interface web, e pode ser iniciado com um único comando.
+- O banco é criado por scripts versionados, o que deixa o esquema reproduzível.
+- A configuração fica em variáveis de ambiente, com valores padrão seguros para desenvolvimento.
 
 ## Próximos passos
 
-- Fechar o ciclo principal: hábito → experiência → nível.
+- Concluir o ciclo principal: hábito → experiência → nível.
 - Publicar uma versão de testes e medir retenção semanal.

@@ -20,30 +20,31 @@ links:
 
 ## O problema
 
-Entre ter uma ideia e anotá-la, qualquer tela a mais faz a ideia se perder. Apps de notas completos exigem decidir onde guardar antes mesmo de escrever.
+Etapas adicionais entre ter uma ideia e anotá-la aumentam a chance de perdê-la. Aplicativos de notas completos costumam exigir a escolha do local de armazenamento antes da escrita.
 
 ## A solução
 
-**Capturar primeiro, organizar depois.** A nota é salva em poucos toques numa **Inbox**, e a organização fica para depois.
+A nota é salva em poucos toques numa Inbox, e a organização pode ser feita posteriormente.
 
-- **Widget na tela inicial** (Jetpack Glance) com texto, voz, acesso à Inbox e notas recentes.
-- **Captura em sobreposição** sobre outros apps, por texto ou voz, com onboarding que guia as permissões.
-- **Voz configurável**: salvar direto, revisar antes ou continuar editando.
-- **Organização posterior** com tags, pastas hierárquicas, favoritos, arquivo, busca e ações em lote com desfazer.
+- O widget na tela inicial (Jetpack Glance) aceita texto e voz, abre a Inbox e mostra as notas recentes.
+- A captura em sobreposição a outros aplicativos também aceita texto e voz, com um onboarding para as permissões.
+- A nota de voz pode ser salva direto, passar por revisão ou continuar em edição, conforme os ajustes.
+- Os recursos de organização incluem tags, pastas hierárquicas, favoritos, arquivo, busca e ações em lote com desfazer.
 
 ## Links entre notas e grafo
 
-- `[[Título da nota]]` no texto cria uma ligação; o editor mostra **backlinks e links de saída**.
-- Link para nota que ainda não existe vira **fantasma**, e criar a nota resolve o link.
-- **Renomear** uma nota reescreve as referências em todas as outras; **excluir** transforma os links recebidos em fantasmas, e desfazer a exclusão religa tudo.
-- Aba **Grafo** com notas, tags e fantasmas, com arrastar, zoom por pinça e filtro por tag.
+Escrever `[[Título da nota]]` cria uma ligação, e o editor mostra os backlinks e os links de saída. Se a nota ainda não existe, o link é exibido como fantasma até que ela seja criada.
+
+Renomear uma nota reescreve as referências em todas as outras. Excluir transforma os links recebidos em fantasmas, e desfazer a exclusão restaura as ligações.
+
+A aba Grafo mostra notas, tags e fantasmas. A visualização permite arrastar, ampliar com pinça e filtrar por tag.
 
 ## Decisões técnicas
 
-- **Nativo em Kotlin com Jetpack Compose**, para ter widget, sobreposição e reconhecimento de voz sem camadas extras.
-- **Room + DataStore como armazenamento local**, funcionando sem internet desde o primeiro uso.
-- **Acessibilidade pensada no grafo e no editor**: TalkBack lê o tamanho do grafo, fantasmas são anunciados e os alvos de toque têm pelo menos 48dp.
-- **Limite conhecido e documentado**: a simulação do grafo é O(n²) e fica lenta acima de ~300 nós; a evolução prevista é Barnes-Hut.
+- O uso de Kotlin nativo com Jetpack Compose permite integrar widget, sobreposição e reconhecimento de voz sem camadas extras.
+- Os dados são armazenados no dispositivo, em Room e DataStore, e o app funciona sem internet.
+- O TalkBack lê o tamanho do grafo e anuncia os fantasmas. No editor, as linhas de ligação têm alvos de toque de pelo menos 48dp.
+- A simulação do grafo é O(n²) e perde desempenho acima de cerca de 300 nós. A evolução prevista é o algoritmo Barnes-Hut.
 
 ## Próximos passos
 

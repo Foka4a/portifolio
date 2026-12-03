@@ -24,7 +24,7 @@ type Localized = Record<Lang, string>;
 export const proof: { value: string; label: Localized }[] = [
   {
     value: '07',
-    label: { pt: 'projetos autorais — web, mobile e IA', en: 'original projects — web, mobile and AI' },
+    label: { pt: 'projetos autorais em web, mobile e IA', en: 'original projects in web, mobile and AI' },
   },
   {
     value: '11',
@@ -53,16 +53,16 @@ export const timeline: { period: Localized; title: Localized; detail: Localized 
     period: { pt: 'Atual', en: 'Current' },
     title: { pt: 'Professor de Educação Digital', en: 'Digital Education Teacher' },
     detail: {
-      pt: 'Rede pública municipal — lógica de programação, Scratch, robótica',
-      en: 'Public school system — programming logic, Scratch, robotics',
+      pt: 'Rede pública municipal: lógica de programação, Scratch, robótica',
+      en: 'Public school system: programming logic, Scratch, robotics',
     },
   },
   {
     period: { pt: 'Atual', en: 'Current' },
     title: { pt: 'Ciência da Computação', en: 'B.Sc. Computer Science' },
     detail: {
-      pt: 'Graduação — algoritmos, estruturas de dados, POO, banco de dados',
-      en: 'Undergraduate — algorithms, data structures, OOP, databases',
+      pt: 'Graduação: algoritmos, estruturas de dados, POO, banco de dados',
+      en: 'Undergraduate: algorithms, data structures, OOP, databases',
     },
   },
 ];

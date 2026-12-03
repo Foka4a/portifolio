@@ -3,7 +3,7 @@ urlSlug: habittracker
 order: 7
 title: HabitTracker
 kind: App Android
-summary: Hábitos diários pensados para widgets, com folga que não quebra a sequência e um dia que só vira às 04:00.
+summary: Hábitos diários com foco em widgets, folgas que preservam a sequência e encerramento do dia às 04:00.
 year: "2026"
 role: Produto e desenvolvimento Android
 status: Núcleo concluído · telas em desenvolvimento
@@ -19,24 +19,24 @@ links:
 
 ## O problema
 
-Apps de hábito costumam punir qualquer falha: um dia doente zera meses de sequência. E quem dorme depois da meia-noite perde o registro do dia anterior.
+Em muitos aplicativos de hábitos, um único dia de ausência reinicia a sequência. A virada à meia-noite também prejudica usuários que encerram o dia mais tarde.
 
 ## A solução
 
-Um app que vive na tela inicial, com regras mais humanas:
+O aplicativo foi projetado para uso na tela inicial. O núcleo já implementa estas regras:
 
-- **Folga:** marcar um dia como folga não conta como falha nem como acerto.
-- **O dia vira às 04:00:** até 03:59, o registro ainda conta para o dia anterior.
-- **Sim/não ou contagem:** "meditar" é feito ou não; "8 copos de água" só conta quando chega ao alvo.
-- **Sequência, recorde e percentual do mês**, ignorando dias não agendados e folgas.
-- **Fila "próximo agora"** para o widget: pendentes com horário primeiro (atrasados incluídos), depois os sem horário. Fila vazia = "Dia fechado".
+- Um dia de folga não conta como falha nem como acerto.
+- O dia é encerrado às 04:00. Até 03:59, o registro ainda vale para o dia anterior.
+- O hábito pode ser sim/não ("meditar") ou contagem ("8 copos de água"), que só conta quando chega ao alvo.
+- Sequência, recorde e percentual do mês ignoram folgas e dias não agendados.
+- A fila "próximo agora" prioriza os hábitos pendentes com horário, incluindo os atrasados, seguidos dos sem horário. A fila vazia indica que o dia foi concluído.
 
 ## Decisões técnicas
 
-- **O projeto foi dividido em três partes:** núcleo (P1), telas (P2) e widgets (P3). O núcleo foi feito primeiro, com as regras cobertas por testes antes de existir qualquer tela.
-- **Regras como funções puras** sobre datas, fáceis de testar com um relógio controlado.
-- **Repositório único** para o app e os widgets, com escrita serializada e um gancho que atualiza os widgets depois de cada gravação.
-- **Room com schema exportado**, pronto para migrations.
+- O projeto está dividido em núcleo (P1), telas (P2) e widgets (P3). As regras foram implementadas e testadas antes do desenvolvimento das telas.
+- As regras são funções puras sobre datas.
+- O aplicativo e os widgets compartilharão o mesmo repositório, que serializa a escrita e tem um gancho para atualizar os widgets depois de cada gravação.
+- O schema do Room é exportado, pronto para migrations.
 
 ## Próximos passos
 

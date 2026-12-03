@@ -3,7 +3,7 @@ urlSlug: lifepanel
 order: 6
 title: Life Panel
 kind: Personal AI dashboard
-summary: Google e-mail and calendar on one screen, with a daily AI digest that never reads the body of your e-mails.
+summary: Google e-mail and calendar on one screen, with a daily AI digest that never receives the body of e-mails.
 year: "2026"
 role: Full stack development and security
 status: In development · v1.0.2
@@ -17,26 +17,26 @@ metrics: []
 
 ## The problem
 
-Knowing what matters today means opening several inboxes and calendars. Tools that summarise this with AI tend to send entire e-mails to a model and store them without much thought.
+Identifying the day's priorities requires checking e-mail and calendar separately. Using AI to summarise this information raises privacy questions about the content sent and stored.
 
 ## The solution
 
-A dashboard that brings **e-mail, calendar and a daily digest** onto one screen:
+E-mail, calendar and a daily digest share one screen.
 
-- **Today:** an LLM-generated summary of the day, with suggestions.
-- **E-mail:** a Gmail list with sender, subject and snippet. The body is fetched from Gmail only when you open a message, and never stored in the database or logs.
-- **Calendar:** day and week views. Creating and editing events goes through draft, confirm and undo.
-- **A daily newsletter** with the digest and agenda, with unsubscribe that needs no login.
-- **Access:** e-mail invites, 2FA with recovery codes and a one-click demo account.
+- An LLM writes the summary of the day, with suggestions.
+- The Gmail list shows sender, subject and snippet. The body is fetched only when a message is opened and is not stored in the database or logs.
+- The calendar has day and week views. Creating or editing an event goes through draft and confirmation, with an undo option.
+- The digest and agenda are also sent as a daily newsletter, with unsubscribe that needs no login.
+- Access is by invite, with 2FA and recovery codes. There is a one-click demo account.
 
 ## Technical decisions
 
-- **Row Level Security in Postgres:** every owned table has RLS, and the app runs as a role with no superuser privileges. A test enforces that every new table gets the policy.
-- **The AI gets the minimum:** only sender and **masked** subject/snippet (links, e-mails and codes replaced), as data and never as instructions. Output with links or markup is discarded.
-- **Real data only on Gemini's paid tier**, because on the free tier Google may use the content. Without that confirmation, the digest fails on purpose.
-- **Google tokens encrypted** (Fernet with key rotation) and 30-day retention with a daily purge.
-- **Logs without content:** a global filter redacts e-mails and tokens, and a test runs the whole flow and fails if any marked text leaks into the logs.
-- **Accepted risks are documented**, each with its limit and the path to improve it.
+- Every owned table has Row Level Security in Postgres, and the app runs as a role without superuser privileges. A test verifies the policy on each new table.
+- The AI receives only the sender and the masked subject/snippet, without links, e-mails or codes. The content is treated as data, never as instructions, and any output with links or markup is discarded.
+- Real data is sent to Gemini only with the paid tier confirmed, because on the free tier Google may use the content. Without that confirmation, digest generation is blocked.
+- The Google token is encrypted with Fernet and key rotation. E-mails, past events and digests are deleted after 30 days.
+- A global filter removes e-mails and tokens from the logs. A test runs the whole flow and fails if any marked text appears in them.
+- Accepted risks are documented, each with its limit and the path to improve it.
 
 ## Next steps
 

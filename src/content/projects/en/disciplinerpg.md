@@ -3,7 +3,7 @@ urlSlug: disciplinerpg
 order: 2
 title: DisciplineRPG
 kind: Own product
-summary: Productivity and habits with RPG mechanics — streaks, goals, a dashboard and KPI-based progression.
+summary: Productivity and habits with RPG mechanics such as streaks, goals and KPI-based progression.
 year: "2026"
 role: Product, design and full stack development
 status: In development
@@ -20,19 +20,19 @@ metrics:
 
 ## The problem
 
-Habit apps are usually dropped after a few weeks: ticking a box every day doesn't feel like progress.
+Habit apps are often abandoned after a few weeks. Daily task check-offs alone do not convey a sense of progress.
 
 ## The solution
 
-DisciplineRPG treats your routine as a character that levels up. Each completed habit grants experience, streaks multiply the reward and goals become quests with clear indicators on the dashboard.
+DisciplineRPG treats the user's routine as a character that levels up. Each completed habit grants experience, and streaks increase the reward. Goals become quests, with indicators on the dashboard.
 
 ## Technical decisions
 
-- **The whole environment runs on Docker Compose** — PostgreSQL with a healthcheck, a Node.js API and the web UI — so anyone can start the project with one command.
-- **The database is initialised from versioned scripts**, keeping the schema reproducible.
-- **Configuration through environment variables**, with safe defaults for development.
+- The environment runs on Docker Compose, with PostgreSQL (healthcheck), a Node.js API and a web UI, and starts with a single command.
+- The database is created from versioned scripts, which keeps the schema reproducible.
+- Configuration lives in environment variables, with safe defaults for development.
 
 ## Next steps
 
-- Close the core loop: habit → experience → level.
-- Ship a test build and measure weekly retention.
+- Complete the core loop: habit → experience → level.
+- Release a test build and measure weekly retention.

@@ -17,24 +17,24 @@ metrics: []
 
 ## The problem
 
-A product-selling business needed sales, inventory, money and customer support in one place. Until then, it was all tracked in Excel.
+A product-selling business tracked sales, inventory and money in Excel. These processes and customer support had to be centralised in a single system.
 
 ## The solution
 
-An ERP that **runs on the company's own machine** and starts with one command:
+An ERP that runs locally and starts with a single command.
 
-- **Finance:** payables and receivables with instalments that never lose a cent, settlements, chart of accounts and a dashboard with balance, overdue items, comparisons and income × expense charts.
-- **Products and orders:** catalogue, stock ledger and orders with approval. Approving creates the invoice, instalments and stock movement at once; undoing reverses everything.
-- **WhatsApp:** a conversation inbox, an **order bot** driven by a numbered menu, and promotional campaigns by region with opt-in/opt-out and an hourly send cap.
-- **Productivity:** global search (`Ctrl+K`) that ignores accents, filters with shareable URLs and bulk import from Excel, CSV or pasted tables.
+- The finance module covers payables and receivables, settlements, the chart of accounts and instalments without rounding loss. The dashboard shows balance, overdue items, comparisons and income × expense.
+- Orders go through approval. Approving creates the invoice, the instalments and the stock movement in a single operation. Undoing the approval reverses all records.
+- On WhatsApp, a bot takes orders through a numbered menu and staff reply from the panel. Regional campaigns respect opt-in/opt-out and an hourly send cap.
+- Global search (`Ctrl+K`) ignores accents, filters are kept in the URL, and import accepts Excel, CSV or pasted tables.
 
 ## Technical decisions
 
-- **Stock balance isn't a column:** it's the sum of movements. No screen writes a balance, so balance and ledger can never disagree.
-- **An order is an invoice that doesn't exist yet.** Approval is a line-by-line translation inside one transaction: an order is never half-approved.
-- **Routes hold no business rules:** they validate input, call a service and return the schema.
-- **Campaign preview is byte-identical to what gets sent**, because both use the same pure function — no database, clock or network.
-- **Daily backups** of the database and the WhatsApp session, with a documented restore.
+- The stock balance is the sum of movements. No screen writes the balance directly, which prevents discrepancies with the ledger.
+- Approval translates the order into an invoice line by line, inside one transaction. Partial approval is not possible.
+- Routes only validate input, call a service and return the schema. Business rules stay in the services.
+- Campaign preview and sending build the message with the same pure function.
+- The database and the WhatsApp session are backed up daily, with a documented restore.
 
 ## Next steps
 

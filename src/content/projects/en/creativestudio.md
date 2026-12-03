@@ -22,20 +22,20 @@ metrics:
 
 ## The problem
 
-Game masters keep entire worlds in notes. AI tools help brainstorm, but they tend to ignore what already exists — or worse, overwrite it.
+Game masters maintain entire worlds in notes. AI tools support idea generation but may ignore or overwrite existing content.
 
 ## The solution
 
-A studio of specialised agents that **read** the campaign canon (Markdown notes in Obsidian) and propose content consistent with it. The rule is simple: **the AI proposes, the game master decides.** Nothing is written to canon automatically.
+Specialised agents read the campaign canon (Markdown notes in Obsidian) and propose content consistent with it. The final decision rests with the game master, and nothing is written to canon automatically.
 
 ## Technical decisions
 
-- **Read-only canon, with proof.** End-to-end verification includes a test showing canon is never modified.
-- **Agents configurable without rebuilding:** which agents exist, which model each uses and each system prompt live in files mounted as volumes.
-- **Host ports in a dedicated range**, so it coexists with other Docker stacks on the same machine.
+- The canon is read-only, and end-to-end verification includes a test showing it is never modified.
+- The list of agents, and each one's model and prompt, live in files mounted as volumes. Changes do not require a rebuild.
+- Host ports sit in a dedicated range, to avoid conflicts with other Docker projects on the same machine.
 
 ## Results
 
 - Test suite, stack start-up, migrations, endpoints and reading the real vault all verified.
-- Since then: a **canvas** where each query becomes a lane of editable cards, **isolated campaigns** in the vault, and **nine agents** with support for Claude or Gemini, detected from the API key.
+- After verification, the canvas, which arranges each query as a lane of editable cards, and isolated campaigns in the vault were added. The system has nine agents, with support for Claude or Gemini depending on the API key.
 - Next step: run the agent queries against a real model provider.
