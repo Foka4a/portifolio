@@ -37,5 +37,5 @@ A studio of specialised agents that **read** the campaign canon (Markdown notes 
 ## Results
 
 - Test suite, stack start-up, migrations, endpoints and reading the real vault all verified.
-- Since then: a **canvas** where each query becomes a lane of editable cards, **isolated campaigns** in the vault, and **nine agents** that run on Claude or Gemini, detected from the API key.
-- Next step: a graph view of the campaign's notes.
+- Since then: a **canvas** where each query becomes a lane of editable cards, **isolated campaigns** in the vault, and **nine agents** with support for Claude or Gemini, detected from the API key.
+- Next step: run the agent queries against a real model provider.

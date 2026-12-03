@@ -10,7 +10,7 @@ export const profile = {
   email: 'gabriel.somariva1411@gmail.com',
   links: {
     github: 'https://github.com/Foka4a',
-    linkedin: '', // TODO: https://www.linkedin.com/in/<seu-usuario>
+    linkedin: 'https://www.linkedin.com/in/gabriel-somariva-5b7a2b355/',
     instagram: '', // opcional
     studio: '', // TODO: site da Small Valley Development
     cvPt: '', // TODO: coloque o PDF em public/cv/ e use '/cv/gabriel-somariva-pt.pdf'
@@ -23,7 +23,7 @@ type Localized = Record<Lang, string>;
 /** Faixa de prova logo abaixo do hero. Use números que você consegue defender. */
 export const proof: { value: string; label: Localized }[] = [
   {
-    value: '04',
+    value: '07',
     label: { pt: 'projetos autorais — web, mobile e IA', en: 'original projects — web, mobile and AI' },
   },
   {

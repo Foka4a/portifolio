@@ -17,11 +17,11 @@ metrics: []
 
 ## O problema
 
-Uma empresa que vende produtos precisava de vendas, estoque, dinheiro e atendimento no mesmo lugar. O sistema financeiro genérico que ela usava não ligava a venda ao estoque, e o atendimento pelo WhatsApp não conversava com nada disso.
+Uma empresa que vende produtos precisava de vendas, estoque, dinheiro e atendimento no mesmo lugar. Antes, o controle era feito em Excel.
 
 ## A solução
 
-Um ERP que **roda na própria máquina**, sobe com um comando e funciona sem internet:
+Um ERP que **roda na própria máquina** e sobe com um comando:
 
 - **Financeiro:** contas a pagar e receber com parcelamento que não perde centavo, baixa, plano de contas e dashboard com saldo, vencidas, comparativos e gráficos de receita × despesa.
 - **Produtos e pedidos:** catálogo, extrato de estoque e pedidos com aprovação. Aprovar gera fatura, parcelas e saída de estoque de uma vez; desfazer estorna tudo.

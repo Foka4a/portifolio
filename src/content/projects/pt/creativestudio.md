@@ -37,5 +37,5 @@ Um estúdio com vários agentes especializados que **leem** o acervo da campanha
 ## Resultados
 
 - Suíte de testes, subida da stack, migrações, endpoints e leitura do acervo real verificados.
-- Depois da verificação: **canvas** em que cada consulta vira uma faixa de cards editáveis, **campanhas isoladas** no vault e **nove agentes** que funcionam com Claude ou Gemini, detectados pela chave.
-- Próximo passo: a aba de grafo das notas da campanha.
+- Depois da verificação: **canvas** em que cada consulta vira uma faixa de cards editáveis, **campanhas isoladas** no vault e **nove agentes** com suporte a Claude ou Gemini, detectados pela chave.
+- Próximo passo: rodar as consultas dos agentes contra um provedor de modelo real.

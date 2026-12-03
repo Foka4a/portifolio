@@ -17,11 +17,11 @@ metrics: []
 
 ## The problem
 
-A product-selling business needed sales, inventory, money and customer support in one place. The generic accounting software it used didn't tie sales to stock, and WhatsApp support was disconnected from all of it.
+A product-selling business needed sales, inventory, money and customer support in one place. Until then, it was all tracked in Excel.
 
 ## The solution
 
-An ERP that **runs on the company's own machine**, starts with one command and works offline:
+An ERP that **runs on the company's own machine** and starts with one command:
 
 - **Finance:** payables and receivables with instalments that never lose a cent, settlements, chart of accounts and a dashboard with balance, overdue items, comparisons and income × expense charts.
 - **Products and orders:** catalogue, stock ledger and orders with approval. Approving creates the invoice, instalments and stock movement at once; undoing reverses everything.
