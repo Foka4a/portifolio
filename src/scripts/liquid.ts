@@ -34,6 +34,7 @@ const SOR = 1.9;
 const PR = 2; // raio da partícula (px)
 const KDAMP = 1; // 1/s: amortecimento viscoso (as ondas assentam em ~2 s e a simulação pode congelar sem deixar relevo)
 const SETTLE_MS = 2400;
+const IDLE_MS = 10000; // sem interação por isto => onda ambiente para e o loop dorme
 const SIM_DT = 1 / 60; // a simulação roda a no máx. 60 Hz, mesmo em monitor de 120/144/165 Hz (o desenho segue o monitor)
 const DEN = 3; // px CSS por texel da textura de densidade (o campo é suave: sigma ~5 px)
 const BUDGET_MS = 12; // custo médio da simulação por quadro acima disto => reduz qualidade (iterações, separação, subpassos)
@@ -699,6 +700,8 @@ function start(): boolean {
   let denDirty = true;
   let lastSy = -1;
   let acc = 0; // tempo acumulado desde o último passo da simulação
+  let clock = 0; // relógio da onda ambiente (s): só anda com o loop rodando, então pausar não dá salto na forma
+  let lastInput = 0; // último scroll/ponteiro/resize (ms)
   let load = 0; // EMA (ms) do custo de um passo de simulação
   let quality = 0; // 0 = cheio; 1 e 2 = degradado
   let qualityT = 0;
@@ -736,9 +739,10 @@ function start(): boolean {
     if (dot) dot.style.width = dot.style.height = `${bub.d}px`;
     const nW = html.clientWidth;
     const nH = html.clientHeight;
-    const nDpr = Math.min(devicePixelRatio || 1, 2);
+    // ponytail: DPR 1.5 e sobra de 1/4 de tela por lado; borda já é suavizada no shader. Subir se aparecer serrilhado/borda na rolagem rápida.
+    const nDpr = Math.min(devicePixelRatio || 1, 1.5);
     docH = Math.ceil(document.body.getBoundingClientRect().height);
-    const nCH = Math.min(nH * 2, docH);
+    const nCH = Math.min(Math.round(nH * 1.5), docH);
     if (nW !== W || nH !== VH || nDpr !== dpr || nCH !== CH) {
       W = nW;
       VH = nH;
@@ -851,6 +855,7 @@ function start(): boolean {
     const dt = Math.min((now - lastF) / 1000, 1 / 30);
     lastF = now;
     acc += dt;
+    clock += dt;
     let stepDt = 0; // passo fixo de 1/60 s (quadros intermediários só redesenham); se o monitor for lento (< 30 Hz) o passo cobre o tempo todo, no máx. 1/30 s
     if (acc >= SIM_DT - 0.0005) {
       stepDt = acc < 2 * SIM_DT ? SIM_DT : Math.min(acc, 1 / 30);
@@ -910,7 +915,7 @@ function start(): boolean {
       return;
     }
 
-    const t = now / 625;
+    const t = clock * 1.6; // = ms/625
     const on = !!dot && bub.s > 0.3;
     const Rr = (bub.d / 2) * bub.s;
     const rx = Rr * (1 + 0.55 * bub.q);
@@ -1007,7 +1012,13 @@ function start(): boolean {
       denDirty = true;
     }
 
-    if (!stepped && oyT === lastSy && now - lastD < 32) return; // sem passo novo nem recentrar: só a onda ambiente, ~30 fps (a bolha é DOM, não entra no canvas)
+    // ocioso (sem simulação acordada nem entrada há IDLE_MS): onda congela e o loop dorme até o próximo scroll/ponteiro
+    if (!stepped && oyT === lastSy && now - lastInput > IDLE_MS && ![...sims.values()].some((s) => s.awake)) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      return;
+    }
+    if (!stepped && oyT === lastSy && now - lastD < 50) return; // sem passo novo nem recentrar: só a onda ambiente, ~20 fps (a bolha é DOM, não entra no canvas)
     lastD = now;
     if (oyT !== lastSy) {
       denDirty = true;
@@ -1099,6 +1110,7 @@ function start(): boolean {
   }
 
   function wake() {
+    lastInput = performance.now();
     if (!raf && !lost && !document.hidden) raf = requestAnimationFrame(frame);
   }
   if (dot) {
@@ -1169,4 +1181,12 @@ function start(): boolean {
   return true;
 }
 
-if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('ResizeObserver' in window) || !start()) document.documentElement.classList.remove('liquid-on'); // desfaz o que o script inline do layout adicionou: visual sólido
+// desfaz o que o script inline do layout adicionou: visual sólido
+const off = () => document.documentElement.classList.remove('liquid-on');
+if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('ResizeObserver' in window)) off();
+else {
+  // fora do caminho crítico do carregamento: até o canvas desenhar, o fundo sólido do DOM cobre (liquid-ready só entra depois)
+  const boot = () => start() || off();
+  if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 1500 });
+  else setTimeout(boot, 200);
+}
