@@ -372,3 +372,284 @@ button:hover .arrow {
     transform: none;
   }
 }
+
+/* Transição entre páginas (View Transitions nativas, multi-página): fade do conteúdo + título do card
+   "voando" até o título do estudo de caso (view-transition-name: titulo-NN em ProjectCard e CasePage).
+   Navegador sem suporte (ex.: Firefox) só navega normal. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  ::view-transition-new(root) {
+    animation: vt-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  ::view-transition-old(root) {
+    animation: vt-out 0.25s ease-in both;
+  }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translateY(24px); }
+}
+@keyframes vt-out {
+  to { opacity: 0; }
+}
+
+/* Cabeçalho fica parado na troca de página (sai do fade do root) */
+@media (prefers-reduced-motion: no-preference) {
+  .site-header {
+    view-transition-name: cabecalho;
+  }
+}
+
+/* ==========================================================================
+   Intro (Hero.astro): tela de loading só em CSS, ativa com html.intro (script do head:
+   1ª visita da sessão ou ?intro). Linha do tempo: 0–1,6 s contagem e etapas; 1,75 s a
+   tinta sobe com borda líquida; 2,0 s+ o slogan entra linha a linha.
+   ========================================================================== */
+@property --intro-n {
+  syntax: '<integer>';
+  initial-value: 0;
+  inherits: false;
+}
+.intro-screen {
+  display: none;
+}
+html.intro .intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000; /* acima do cabeçalho, abaixo da bolha do cursor */
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  padding: var(--gutter);
+  background: var(--ink);
+  color: var(--paper);
+  pointer-events: none;
+  animation: intro-lift 0.8s cubic-bezier(0.7, 0, 0.2, 1) 1.75s forwards;
+}
+.intro-screen__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+  line-height: 2;
+  color: var(--muted-on-ink);
+}
+.intro-screen__steps li {
+  opacity: 0;
+  animation: intro-step 0.35s var(--ease) calc(0.15s + var(--k) * 0.32s) forwards;
+}
+.intro-screen__steps li::before {
+  content: '→ ';
+}
+.intro-screen__steps li:last-child {
+  color: var(--paper);
+}
+.intro-screen__steps li:last-child::after {
+  content: ' ✓';
+}
+.intro-screen__count {
+  justify-self: end;
+  font-size: clamp(6rem, 3rem + 18vw, 20rem);
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+  counter-reset: n var(--intro-n);
+  animation: intro-count 1.5s cubic-bezier(0.65, 0, 0.25, 1) 0.1s forwards;
+}
+.intro-screen__count::after {
+  content: counter(n, decimal-leading-zero);
+}
+.intro-screen__bar {
+  height: 2px;
+  margin-top: 1.5rem;
+  background: var(--paper);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: intro-bar 1.5s cubic-bezier(0.65, 0, 0.25, 1) 0.1s forwards;
+}
+/* borda líquida embaixo da tela: 2 períodos de onda em 200% de largura, desliza e repete */
+.intro-screen__wave {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  width: 200%;
+  height: clamp(40px, 7vw, 90px);
+  fill: var(--ink);
+  animation: intro-wave 1.1s linear infinite;
+}
+html.intro .hero__eyebrow,
+html.intro .hero__line > .container {
+  opacity: 0;
+  animation: intro-rise 0.9s cubic-bezier(0.2, 0.8, 0.1, 1) forwards;
+}
+html.intro .hero__eyebrow {
+  animation-delay: 2s;
+}
+html.intro .hero__line--paper > .container {
+  animation-delay: 2.08s;
+}
+html.intro .hero__line--ink > .container {
+  animation-delay: 2.2s;
+}
+@keyframes intro-count {
+  from { --intro-n: 0; font-variation-settings: 'wdth' 62; }
+  to { --intro-n: 100; font-variation-settings: 'wdth' 125; }
+}
+@keyframes intro-bar {
+  to { transform: scaleX(1); }
+}
+@keyframes intro-step {
+  from { opacity: 0; transform: translateX(-0.75em); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes intro-wave {
+  to { transform: translateX(-50%); }
+}
+@keyframes intro-lift {
+  to { transform: translateY(calc(-100% - 100px)); visibility: hidden; }
+}
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(0.45em); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Intro — líquidos: a tela começa papel e a tinta sobe do fundo (tanque) até cobrir tudo; o que está
+   por cima usa mix-blend-mode: difference, então inverte de cor onde a maré passa. Gotas caem na maré,
+   bolhas sobem dentro dela. */
+html.intro .intro-screen {
+  background: var(--paper);
+}
+.intro-screen__tank {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.intro-screen__liquid {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: translateY(100%);
+  animation: intro-tide 1.55s cubic-bezier(0.55, 0, 0.3, 1) 0.1s forwards;
+}
+.intro-screen__liquid svg {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 200%;
+  height: clamp(50px, 9vw, 120px);
+  fill: var(--ink);
+  animation: intro-wave 1.3s linear infinite;
+}
+.intro-screen__steps,
+.intro-screen__count,
+.intro-screen__bar,
+.intro-screen__drop,
+.intro-screen__bubble {
+  mix-blend-mode: difference;
+}
+.intro-screen__steps,
+.intro-screen__bar {
+  position: relative; /* pinta acima do tanque (absoluto) */
+}
+.intro-screen__steps,
+.intro-screen__steps li:last-child {
+  color: var(--paper);
+}
+.intro-screen__count {
+  position: relative;
+  color: var(--paper);
+}
+@keyframes intro-tide {
+  to { transform: translateY(-130px); } /* passa do topo: a crista da onda também sai */
+}
+.intro-screen__drop {
+  position: absolute;
+  top: 0;
+  right: calc(var(--gutter) + clamp(3rem, 1.5rem + 9vw, 10rem));
+  width: 16px;
+  height: 22px;
+  background: var(--paper);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  transform-origin: top;
+  opacity: 0;
+  animation: intro-drop 0.75s cubic-bezier(0.55, 0, 0.9, 0.5) var(--d) forwards;
+}
+.intro-screen__bubble {
+  position: absolute;
+  bottom: -20px;
+  left: var(--l);
+  width: calc(var(--s) * 1.8);
+  height: calc(var(--s) * 1.8);
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  opacity: 0;
+  animation: intro-bubble var(--u) cubic-bezier(0.3, 0, 0.6, 1) var(--d) forwards;
+}
+@keyframes intro-drop {
+  0% { opacity: 1; transform: translateY(-14px) scaleY(0.3); }
+  25% { opacity: 1; transform: translateY(0) scaleY(1.6); } /* estica presa no topo */
+  35% { transform: translateY(8px) scaleY(1); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(58vh) scaleY(1.3); }
+}
+@keyframes intro-bubble {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 0.9; }
+  35% { transform: translate(6px, -22vh) scale(0.85); }
+  65% { transform: translate(-6px, -45vh) scale(1); }
+  85% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate(4px, -70vh) scale(1.15); }
+}
+
+/* Intro — variante metaballs (padrão; ?intro=tank mostra a do tanque). Bolhas de tinta vêm das bordas,
+   o filtro #goo (Hero.astro) as funde quando se aproximam, e o núcleo central cresce até cobrir a tela. */
+html.intro-goo .intro-screen__tank,
+html.intro-goo .intro-screen__drop,
+html.intro-goo .intro-screen__bubble,
+html:not(.intro-goo) .intro-screen__goo {
+  display: none;
+}
+.intro-screen__goo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  filter: url(#goo);
+}
+.intro-screen__goo > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.intro-screen__goo > span {
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2);
+  transform: translate(var(--x), var(--y)) scale(0.3);
+  animation: goo-blob 1.35s cubic-bezier(0.5, 0, 0.3, 1) var(--d) forwards;
+}
+/* núcleo: pulsa enquanto as bolhas chegam, depois explode para cobrir tudo */
+.intro-screen__goo > i {
+  width: 22vmin;
+  height: 22vmin;
+  margin: -11vmin;
+  transform: scale(0);
+  animation: goo-core 1.6s linear 0.1s forwards;
+}
+@keyframes goo-blob {
+  0% { transform: translate(var(--x), var(--y)) scale(0.3); }
+  25% { transform: translate(calc(var(--x) * 0.75), calc(var(--y) * 0.8)) scale(1); }
+  60% { transform: translate(calc(var(--x) * 0.3), calc(var(--y) * 0.3)) scale(1.1); }
+  100% { transform: translate(0, 0) scale(0.6); }
+}
+@keyframes goo-core {
+  0% { transform: scale(0); animation-timing-function: cubic-bezier(0.3, 1.6, 0.6, 1); }
+  30% { transform: scale(0.7); }
+  45% { transform: scale(0.6) scaleX(1.12); }
+  60% { transform: scale(0.85) scaleY(1.1); animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.6); }
+  100% { transform: scale(12); } /* 22vmin x 12 > diagonal de telas até ~21:9 */
+}

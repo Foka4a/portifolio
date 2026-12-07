@@ -1,0 +1,567 @@
+---
+import type { Lang } from '@/i18n/ui';
+import { useTranslations } from '@/i18n/utils';
+import { process as steps } from '@/data/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+// Ilustração que se monta etapa a etapa (viewBox 400x260); cada grupo = uma etapa, cada traço se desenha (pathLength 1).
+const ill: string[][] = [
+  // 01 documento de requisitos com check
+  ['M20 20h90v120h-90z', 'M35 50h60', 'M35 70h60', 'M35 90h45', 'M40 115l8 8 16-16'],
+  // 02 diagrama: caixas e setas
+  ['M170 20h80v44h-80z', 'M170 100h80v44h-80z', 'M290 60h90v44h-90z', 'M110 60h55', 'M159 54l7 6-7 6', 'M250 42c25 0 20 40 35 40', 'M250 122c25 0 20-40 35-40'],
+  // 03 código dentro das caixas
+  ['M196 34l-8 8 8 8', 'M224 34l8 8-8 8', 'M214 31l-8 22', 'M182 114h48', 'M182 124h36', 'M182 133h52', 'M302 74h58', 'M302 83h44', 'M302 92h64'],
+  // 04 container em volta + cadeado
+  ['M155 8h237v156h-237z', 'M366 160h24v18h-24z', 'M371 160v-6a7 7 0 0 1 14 0v6'],
+  // 05 monitoramento: linha de batimento
+  ['M20 222h120l12-30 16 56 14-44 10 18h188'],
+];
+---
+
+<!-- Etapas acompanham a rolagem: a etapa na linha de leitura (55% da tela) acende, o contador rola até o número
+     dela, a tinta escorre pela lateral, a ilustração ganha a parte daquela etapa, o artefato é digitado e as
+     ferramentas entram. Sem JS, tudo aparece normal (ilustração completa, etapas acesas). -->
+<section class="process on-paper" id="processo" aria-labelledby="processo-title" data-process>
+  <div class="container process__grid">
+    <div class="process__aside">
+      <p class="label">{t('process.label')}</p>
+      <h2 class="display h2 process__title" id="processo-title">{t('process.title')}</h2>
+
+      <div class="process__meter">
+        <div class="process__counter display" aria-hidden="true">
+          <span class="process__window">
+            <span class="process__roll">{steps.map((_, i) => <span>{pad2(i + 1)}</span>)}</span>
+          </span>
+          <span class="process__total">/{pad2(steps.length)}</span>
+        </div>
+        <div class="process__track" aria-hidden="true"><span></span></div>
+        <nav class="process__ticks mono" aria-label={t('process.nav')}>
+          {
+            steps.map((s, i) => (
+              <a href={`#etapa-${pad2(i + 1)}`} data-tick title={s.title[lang]}>
+                {pad2(i + 1)}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+
+      <svg class="process__ill" viewBox="0 0 400 260" aria-hidden="true">
+        {
+          ill.map((g, k) => (
+            <g data-ill>
+              {g.map((d, j) => (
+                <path d={d} pathLength="1" style={`--j: ${j}`} />
+              ))}
+              {k === 4 && <path class="process__beat" d={g[0]} pathLength="1" />}
+            </g>
+          ))
+        }
+      </svg>
+    </div>
+
+    <div class="process__rail">
+      <span class="process__ink" aria-hidden="true"></span>
+      <ol class="process__steps" role="list">
+      {
+        steps.map((s, i) => (
+          <li class="process__step" id={`etapa-${pad2(i + 1)}`} data-step>
+            <span class="mono process__num">
+              {t('process.step')} {pad2(i + 1)}
+            </span>
+            <h3 class="display process__name">{s.title[lang]}</h3>
+            <p class="process__text">{s.text[lang]}</p>
+            <p class="process__art mono">
+              <code style={`--len: ${[...s.art].length}`}>{s.art}</code>
+            </p>
+            <ul class="process__tools" role="list">
+              {s.tools.map((tool, j) => (
+                <li style={`--j: ${j}`}>{tool}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-process]');
+  if (root) {
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const ills = [...root.querySelectorAll<SVGGElement>('[data-ill]')];
+    const ticks = [...root.querySelectorAll<HTMLAnchorElement>('[data-tick]')];
+    const rail = root.querySelector<HTMLElement>('.process__rail')!;
+    const PAUSE = 0.40; // fração do caminho entre etapas que fica parada em cada ponta
+    const SMOOTH = 12; // 1/s: tinta e barra perseguem o alvo com inércia (maior = mais grudado na rolagem)
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let queued = false;
+    let last = -1;
+    let qs = -1; // valores exibidos (suavizados) de --q e --p
+    let ps = -1;
+    let lastT = 0;
+    const update = (now: number) => {
+      const line = innerHeight * 0.55;
+      const cs = steps.map((s) => s.getBoundingClientRect().top + s.offsetHeight / 2); // centros
+      const n = cs.length;
+      // Pausa entre etapas: entre dois centros, o avanço só acontece no trecho do meio (PAUSE de cada ponta fica parado),
+      // então tinta, barra e etapa ativa "seguram" enquanto se lê e trocam num movimento rápido.
+      let a = 0;
+      let p = 0;
+      let tip = line;
+      if (line >= cs[n - 1]) {
+        a = n - 1;
+        p = 1;
+      } else if (line > cs[0]) {
+        let i = 0;
+        while (line >= cs[i + 1]) i++;
+        const f = (line - cs[i]) / (cs[i + 1] - cs[i]);
+        const x = Math.min(1, Math.max(0, (f - PAUSE) / (1 - 2 * PAUSE)));
+        const e = x * x * (3 - 2 * x);
+        a = e < 0.5 ? i : i + 1;
+        p = (i + e) / (n - 1);
+        tip = cs[i] + e * (cs[i + 1] - cs[i]);
+      }
+      // tinta da lateral: do topo da lista até a ponta (parada no centro da etapa durante a pausa)
+      const r = rail.getBoundingClientRect();
+      const q = Math.min(1, Math.max(0, (tip - r.top) / r.height));
+      // suavização exponencial independente da taxa de quadros; a roda do mouse anda em saltos, a tinta não
+      const k = qs < 0 || still ? 1 : 1 - Math.exp((-(now - lastT) / 1000) * SMOOTH);
+      lastT = now;
+      qs += (q - qs) * k;
+      ps += (p - ps) * k;
+      rail.style.setProperty('--q', qs.toFixed(4));
+      root.style.setProperty('--p', ps.toFixed(4));
+      // continua quadro a quadro até alcançar o alvo; depois dorme até o próximo scroll
+      if (Math.abs(q - qs) > 1e-4 || Math.abs(p - ps) > 1e-4) requestAnimationFrame(update);
+      else queued = false;
+      if (a !== last) {
+        if (last >= 0) {
+          steps[last].classList.remove('is-active');
+          ticks[last].removeAttribute('aria-current');
+        }
+        steps[a].classList.add('is-active');
+        ticks[a].setAttribute('aria-current', 'step');
+        ills.forEach((g, i) => g.classList.toggle('on', i <= a)); // a ilustração acumula até a etapa ativa
+        root.style.setProperty('--a', String(a));
+        last = a;
+      }
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        lastT = performance.now();
+        requestAnimationFrame(update);
+      }
+    };
+    // número clicado: rola até o centro da etapa ficar na linha de leitura (o âncora puro parava antes da troca)
+    ticks.forEach((tk, i) =>
+      tk.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        const s = steps[i].getBoundingClientRect();
+        scrollTo({ top: scrollY + s.top + s.height / 2 - innerHeight * 0.55, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        history.replaceState(null, '', tk.hash);
+      }),
+    );
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    queue();
+  }
+</script>
+
+<style>
+  .process {
+    padding-block: clamp(4rem, 9vw, 7.5rem);
+  }
+
+  .process__grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  /* "DESENVOLVIMENTO" (~11,5em em caixa alta larga) precisa caber inteiro na coluna */
+  .process__title {
+    margin-block: 0.75rem 0;
+    font-size: min(7.5vw, var(--step-3));
+    overflow-wrap: break-word;
+  }
+
+  @media (min-width: 900px) {
+    .process__title {
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+    }
+  }
+
+  /* contador "caça-níquel": coluna de números que rola até a etapa ativa */
+  .process__meter {
+    display: none;
+  }
+
+  :global(.js) .process__meter {
+    display: block;
+  }
+
+  .process__counter {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.25em;
+    margin-top: clamp(1.5rem, 4vw, 3rem);
+    font-size: clamp(4rem, 2rem + 6vw, 7rem);
+    line-height: 1;
+  }
+
+  .process__window {
+    display: block;
+    height: 1em;
+    overflow: hidden;
+  }
+
+  .process__roll {
+    display: flex;
+    flex-direction: column;
+    transform: translateY(calc(var(--a, 0) * -1em));
+    transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+
+  .process__roll > span {
+    height: 1em;
+  }
+
+  .process__total {
+    padding-bottom: 0.1em;
+    font-size: 0.28em;
+    color: var(--muted-on-paper);
+  }
+
+  .process__track {
+    height: 3px;
+    margin-top: 1.25rem;
+    background: var(--line-on-paper);
+  }
+
+  .process__track > span {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
+  }
+
+  .process__steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .process__step {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 85vh; /* mais rolagem por etapa = troca mais lenta */
+    padding-left: clamp(1.5rem, 3.5vw, 2.5rem);
+    transition: opacity 0.5s var(--ease);
+  }
+
+  .process__num {
+    color: var(--muted-on-paper);
+  }
+
+  .process__name {
+    margin: 0;
+    font-size: min(var(--step-2), 7vw);
+    overflow-wrap: break-word;
+    transition: transform 0.5s var(--ease);
+    transform-origin: left;
+  }
+
+  .process__text {
+    margin: 0;
+    max-width: 36ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  /* com JS: só a etapa ativa fica acesa */
+  :global(.js) .process__step {
+    opacity: 0.2;
+  }
+
+  :global(.js) .process__step.is-active {
+    opacity: 1;
+  }
+
+  :global(.js) .process__step.is-active .process__name {
+    transform: translateX(0.15em);
+  }
+
+  /* ---- tinta escorrendo pela lateral: fio até a linha de leitura (--q) com gota na ponta */
+  .process__rail {
+    position: relative;
+  }
+
+  .process__rail::before,
+  .process__ink {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    border-radius: 3px;
+  }
+
+  .process__rail::before {
+    content: '';
+    bottom: 0;
+    background: var(--line-on-paper);
+  }
+
+  .process__ink {
+    display: none;
+    height: calc(var(--q, 0) * 100%);
+    background: var(--ink);
+  }
+
+  :global(.js) .process__ink {
+    display: block;
+  }
+
+  /* gota: corpo redondo com "pescoço" fino ligando ao fio */
+  .process__ink::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    width: 15px;
+    height: 19px;
+    background: var(--ink);
+    border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+    transform: translateX(-50%);
+    animation: process-drip 1.6s ease-in-out infinite;
+    transform-origin: top;
+  }
+
+  @keyframes process-drip {
+    50% { transform: translateX(-50%) scale(0.92, 1.12); }
+  }
+
+  /* ---- artefato digitado */
+  .process__art {
+    margin: 0.25rem 0 0;
+    max-width: 100%;
+    padding: 0.55rem 0.8rem;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    background: var(--paper-2);
+    border: 1px solid var(--line-on-paper);
+    border-radius: var(--radius);
+  }
+
+  .process__art code {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: pre;
+    vertical-align: bottom;
+    font: inherit;
+  }
+
+  :global(.js) .process__art code {
+    width: 0;
+  }
+
+  :global(.js) .process__step.is-active .process__art code {
+    animation: process-type calc(var(--len) * 35ms) steps(var(--len)) 0.25s forwards;
+  }
+
+  .process__art::after {
+    content: '▍';
+    animation: process-caret 1s steps(1) infinite;
+  }
+
+  @keyframes process-type {
+    to { width: calc(var(--len) * 1ch); }
+  }
+
+  @keyframes process-caret {
+    50% { opacity: 0; }
+  }
+
+  /* ---- ferramentas: etiquetas entram em cascata */
+  .process__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .process__tools li {
+    padding: 0.2rem 0.6rem;
+    font-size: var(--step--1);
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+  }
+
+  :global(.js) .process__tools li {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.35s var(--ease);
+  }
+
+  :global(.js) .process__step.is-active .process__tools li {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(0.5s + var(--j) * 70ms);
+  }
+
+  /* ---- números clicáveis abaixo da barra */
+  .process__ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+  }
+
+  .process__ticks a {
+    padding: 0.25rem 0.1rem;
+    color: var(--muted-on-paper);
+    text-decoration: none;
+    transition: color 0.3s var(--ease);
+  }
+
+  .process__ticks a:hover,
+  .process__ticks a[aria-current] {
+    color: var(--ink);
+  }
+
+  .process__ticks a[aria-current] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .process__step {
+    scroll-margin-top: calc(var(--header-h) + 5rem);
+  }
+
+  /* ---- ilustração: cada traço se desenha quando o grupo liga (.on); sem JS fica completa */
+  .process__ill {
+    display: block;
+    width: 100%;
+    max-height: 30vh;
+    margin-top: 2rem;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  :global(.js) .process__ill path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.7s var(--ease);
+  }
+
+  :global(.js) .process__ill g.on path {
+    stroke-dashoffset: 0;
+    transition-delay: calc(var(--j, 0) * 0.08s);
+  }
+
+  /* batimento: um trecho claro corre pela linha do monitoramento */
+  .process__beat {
+    stroke: var(--paper);
+    stroke-width: 4;
+  }
+
+  :global(.js) .process__ill g.on .process__beat {
+    stroke-dasharray: 0.08 0.92;
+    animation: process-beat 1.8s linear 0.8s infinite;
+  }
+
+  @keyframes process-beat {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @media (max-width: 899px) {
+    .process__ill {
+      display: none;
+    }
+
+    /* celular: só o medidor gruda no topo, abaixo do cabeçalho */
+    .process__meter {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 1;
+      padding-block: 0.5rem 0.75rem;
+      background: var(--paper);
+    }
+
+    .process__counter {
+      margin-top: 0;
+      font-size: 3.5rem;
+    }
+
+    .process__track {
+      margin-top: 0.5rem;
+    }
+
+    .process__aside {
+      display: contents;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .process__grid {
+      grid-template-columns: 5fr 7fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .process__aside {
+      position: sticky;
+      top: calc(var(--header-h) + 3rem);
+    }
+
+    .process__step {
+      min-height: 100vh;
+    }
+
+    .process__name {
+      font-size: clamp(1.5rem, 3.6vw, var(--step-2));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .process__roll,
+    .process__step,
+    .process__name,
+    .process__ill path,
+    .process__tools li {
+      transition: none !important;
+    }
+
+    .process__ink::after,
+    .process__art::after,
+    .process__beat {
+      animation: none !important;
+    }
+
+    :global(.js) .process__step.is-active .process__art code {
+      animation-duration: 1ms;
+    }
+  }
+</style>

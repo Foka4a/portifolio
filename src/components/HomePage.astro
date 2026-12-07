@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from './Hero.astro';
 import Projects from './Projects.astro';
+import Process from './Process.astro';
 import About from './About.astro';
 import Studio from './Studio.astro';
 import Contact from './Contact.astro';
@@ -19,6 +20,7 @@ const projects = await getProjects(lang);
 <BaseLayout lang={lang} alternate={{ pt: '/', en: '/en/' }}>
   <Hero lang={lang} />
   <Projects lang={lang} projects={projects} />
+  <Process lang={lang} />
   <About lang={lang} />
   <Studio lang={lang} />
   <Contact lang={lang} />

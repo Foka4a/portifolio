@@ -32,16 +32,16 @@ const rows = [
   data-reveal
 >
   <div class="card__cover">
-    <img src={d.cover} alt={d.coverAlt} width="1200" height="750" loading="lazy" decoding="async" />
+    <img style={`view-transition-name: capa-${num}`} src={d.cover} alt={d.coverAlt} width="1200" height="750" loading="lazy" decoding="async" />
   </div>
 
   <div class="card__body">
     <header class="card__head">
-      <span class="card__num display" aria-hidden="true">{num}</span>
-      <span class="label card__kind">{d.kind}</span>
+      <span class="card__num display" aria-hidden="true" style={`view-transition-name: num-${num}`}>{num}</span>
+      <span class="label card__kind" style={`view-transition-name: tipo-${num}`}>{d.kind}</span>
     </header>
 
-    <h3 class="card__title display" id={`projeto-${num}-title`}>{d.title}</h3>
+    <h3 class="card__title display" id={`projeto-${num}-title`} style={`view-transition-name: titulo-${num}`}>{d.title}</h3>
     <p class="card__summary">{d.summary}</p>
 
     <dl class="card__meta">

@@ -53,6 +53,11 @@ const ogImage = new URL(image, Astro.site);
       // efeito de tinta líquida: habilitado antes do primeiro paint (evita deslocamento de layout)
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'ResizeObserver' in window)
         document.documentElement.classList.add('liquid-on');
+      // intro (tela de loading do Hero): 1ª visita da sessão, ou ?intro para forçar. Só CSS anima; sem a .intro na página, não faz nada.
+      try {
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && (!sessionStorage.getItem('intro') || location.search.includes('intro')))
+          document.documentElement.classList.add('intro', location.search.includes('intro=tank') ? 'intro-tank' : 'intro-goo');
+      } catch (e) {}
     </script>
   </head>
   <body>

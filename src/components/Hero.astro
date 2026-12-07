@@ -9,7 +9,54 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const steps = t('intro.steps').split('|');
 ---
+
+<!-- Intro: tinta cobre a tela, contador 00→100 e etapas "ideia → sistema real"; a tinta sobe com borda líquida e revela o slogan.
+     Tudo em CSS (só anima com html.intro); se algo falhar, nada fica escondido além dos ~2,4 s da animação. -->
+<div class="intro-screen" aria-hidden="true">
+  <div class="intro-screen__tank">
+    <div class="intro-screen__liquid">
+      <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+        <path d="M0 60V30C100 5 200 5 300 30S500 55 600 30 800 5 900 30 1100 55 1200 30V60Z"></path>
+      </svg>
+    </div>
+  </div>
+  <!-- variante metaballs: bolhas de tinta sob filtro gooey (blur + limiar de alfa) se atraem, fundem e a massa cobre a tela -->
+  <svg width="0" height="0" style="position:absolute">
+    <filter id="goo" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="14"></feGaussianBlur>
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"></feColorMatrix>
+    </filter>
+  </svg>
+  <div class="intro-screen__goo">
+    {
+      // [x vw, y vh, tamanho vmin, atraso s]
+      [[-38, -30, 14, 0], [34, -34, 10, 0.08], [42, 18, 16, 0.04], [-30, 32, 12, 0.12], [-46, 4, 8, 0.2], [10, 40, 9, 0.16], [6, -42, 11, 0.1], [24, 2, 7, 0.24], [-14, -10, 6, 0.3]].map(
+        ([x, y, s, d]) => <span style={`--x: ${x}vw; --y: ${y}vh; --s: ${s}vmin; --d: ${d}s`} />,
+      )
+    }
+    <i></i>
+  </div>
+  <ol class="intro-screen__steps mono">
+    {steps.map((s, i) => <li style={`--k: ${i}`}>{s}</li>)}
+  </ol>
+  {
+    // bolhas: [left %, tamanho px, atraso s, duração s]
+    [[8, 10, 0.1, 1.6], [17, 6, 0.5, 1.3], [29, 14, 0.25, 1.9], [41, 7, 0.8, 1.4], [52, 11, 0.05, 1.7], [63, 5, 0.6, 1.2], [71, 9, 0.35, 1.6], [86, 12, 0.7, 1.8], [94, 6, 0.2, 1.3]].map(
+      ([l, s, d, u]) => <span class="intro-screen__bubble" style={`--l: ${l}%; --s: ${s}px; --d: ${d}s; --u: ${u}s`} />,
+    )
+  }
+  {[0.15, 0.6, 1.0].map((d) => <span class="intro-screen__drop" style={`--d: ${d}s`} />)}
+  <div class="intro-screen__count display"></div>
+  <div class="intro-screen__bar"></div>
+  <svg class="intro-screen__wave" viewBox="0 0 1200 60" preserveAspectRatio="none">
+    <path d="M0 0H1200V30C1100 55 1000 55 900 30S700 5 600 30 400 55 300 30 100 5 0 30Z"></path>
+  </svg>
+</div>
+<script is:inline>
+  try { sessionStorage.setItem('intro', '1'); } catch (e) {}
+</script>
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__top on-paper">

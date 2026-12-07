@@ -76,6 +76,40 @@ export const tech: { group: Localized; items: string[] }[] = [
   { group: { pt: 'Infra', en: 'Infra' }, items: ['Docker', 'nginx', 'Linux', 'Git'] },
 ];
 
+/** Etapas da seção "Meu processo de desenvolvimento" (Process.astro), na ordem. art = linha de terminal digitada quando a etapa acende; tools = etiquetas (do stack real). */
+export const process: { title: Localized; text: Localized; art: string; tools: string[] }[] = [
+  {
+    title: { pt: 'Entendimento do problema', en: 'Understanding the problem' },
+    text: { pt: 'Levantamento de requisitos e definição da solução.', en: 'Requirements gathering and solution definition.' },
+    art: 'requirements.md  ✓ 12 user stories',
+    tools: ['User stories', 'Wireframes', 'MVP'],
+  },
+  {
+    title: { pt: 'Arquitetura e planejamento', en: 'Architecture and planning' },
+    text: { pt: 'Modelagem de dados, tecnologias e estrutura do sistema.', en: 'Data modeling, technologies and system structure.' },
+    art: 'CREATE TABLE orders (id uuid PRIMARY KEY);',
+    tools: ['PostgreSQL', 'Redis', 'Django', 'FastAPI'],
+  },
+  {
+    title: { pt: 'Desenvolvimento', en: 'Development' },
+    text: { pt: 'Implementação, testes e integração.', en: 'Implementation, testing and integration.' },
+    art: '$ npm test  →  42 passed ✓',
+    tools: ['TypeScript', 'React', 'Python', 'Kotlin', 'Git'],
+  },
+  {
+    title: { pt: 'Infraestrutura e deploy', en: 'Infrastructure and deploy' },
+    text: { pt: 'Containerização, segurança e publicação.', en: 'Containerization, security and release.' },
+    art: '$ docker compose up -d  →  healthy ✓',
+    tools: ['Docker', 'nginx', 'Linux', 'GitHub Actions'],
+  },
+  {
+    title: { pt: 'Manutenção e evolução', en: 'Maintenance and evolution' },
+    text: { pt: 'Monitoramento, melhorias e novas funcionalidades.', en: 'Monitoring, improvements and new features.' },
+    art: 'uptime 99.9%  ·  p95 120ms  ·  0 errors',
+    tools: ['Logs', 'Backups', 'Code review', 'Celery'],
+  },
+];
+
 export const services: Localized[] = [
   { pt: 'Sistemas web', en: 'Web systems' },
   { pt: 'Aplicativos mobile', en: 'Mobile apps' },

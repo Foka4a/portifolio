@@ -25,6 +25,7 @@ export const ui = {
     'hero.cta.primary': 'Ver projetos',
     'hero.cta.secondary': 'Conversar',
     'hero.motto': 'Aprender. Construir. Melhorar. Repetir.',
+    'intro.steps': 'ideia|rascunho|código|sistema real',
 
     'proof.label': 'Em números',
 
@@ -36,6 +37,11 @@ export const ui = {
     'projects.focus': 'Foco',
     'projects.selected': 'Em foco',
     'projects.more': 'Outros projetos',
+
+    'process.label': 'Como eu trabalho',
+    'process.title': 'Meu processo de desenvolvimento',
+    'process.step': 'Etapa',
+    'process.nav': 'Ir para a etapa',
 
     'about.label': 'Sobre',
     'about.title': 'Desenvolvedor full stack, graduando em Ciência da Computação.',
@@ -100,6 +106,7 @@ export const ui = {
     'hero.cta.primary': 'See projects',
     'hero.cta.secondary': 'Get in touch',
     'hero.motto': 'Learn. Build. Improve. Repeat.',
+    'intro.steps': 'idea|sketch|code|real system',
 
     'proof.label': 'By the numbers',
 
@@ -111,6 +118,11 @@ export const ui = {
     'projects.focus': 'Focus',
     'projects.selected': 'In focus',
     'projects.more': 'More work',
+
+    'process.label': 'How I work',
+    'process.title': 'My development process',
+    'process.step': 'Step',
+    'process.nav': 'Jump to step',
 
     'about.label': 'About',
     'about.title': 'Full stack developer, Computer Science undergraduate.',

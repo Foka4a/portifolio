@@ -46,10 +46,10 @@ const links = [
           <span class="arrow" aria-hidden="true">←</span> {t('case.back')}
         </a>
         <p class="case-head__kicker">
-          <span class="display case-head__num">{pad(d.order)}</span>
-          <span class="label">{d.kind}</span>
+          <span class="display case-head__num" style={`view-transition-name: num-${pad(d.order)}`}>{pad(d.order)}</span>
+          <span class="label" style={`view-transition-name: tipo-${pad(d.order)}`}>{d.kind}</span>
         </p>
-        <h1 class="display case-head__title">{d.title}</h1>
+        <h1 class="display case-head__title" style={`view-transition-name: titulo-${pad(d.order)}`}>{d.title}</h1>
         <p class="case-head__summary">{d.summary}</p>
 
         {
@@ -72,7 +72,7 @@ const links = [
     <div class="case-cover">
       <div class="container">
         <figure>
-          <img src={d.cover} alt={d.coverAlt} width="1200" height="750" />
+          <img style={`view-transition-name: capa-${pad(d.order)}`} src={d.cover} alt={d.coverAlt} width="1200" height="750" />
         </figure>
       </div>
     </div>
@@ -127,7 +127,7 @@ const links = [
     <nav class="next on-ink" aria-label={t('case.next')}>
       <a class="container next__link" href={routes.project(lang, next.data.urlSlug)}>
         <span class="label">{t('case.next')} · {pad(next.data.order)}</span>
-        <span class="display next__title">
+        <span class="display next__title" style={`view-transition-name: titulo-${pad(next.data.order)}`}>
           {next.data.title} <span class="arrow" aria-hidden="true">→</span>
         </span>
       </a>
